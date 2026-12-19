@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolicyDesk | HR &amp; IT Helpdesk</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="shell bar-inner"><a href="/" class="brand"><span class="brand-mark" aria-hidden="true">P</span>PolicyDesk</a><span class="tag"><span class="dot"></span>Local demo · E102</span></div></header>
+<main class="shell layout">
+  <section class="intro" aria-labelledby="title">
+    <p class="eyebrow">EMPLOYEE SUPPORT</p>
+    <h1 id="title">HR &amp; IT helpdesk</h1>
+    <p>Get answers from company policies and check your own demo leave balance. Every policy answer links to the section it came from.</p>
+  </section>
+  <div class="columns">
+    <section class="panel assistant" aria-label="Ask the helpdesk">
+      <form id="form">
+        <label for="question">Ask a question</label>
+        <textarea id="question" rows="3" maxlength="500" required placeholder="For example, how do I reset my password?"></textarea>
+        <div class="actions"><button type="submit" id="send" class="primary">Ask helpdesk</button><button type="button" id="mic" class="secondary">Use microphone</button></div>
+        <div class="voice-controls"><label for="voice-mode">Voice mode</label><select id="voice-mode"><option value="browser">Browser speech</option></select><label class="speak-option"><input id="auto-speak" type="checkbox" checked> Speak voice replies</label></div>
+        <p id="voice-note" class="fine">Browser speech may use a network service. Use synthetic data only.</p>
+        <p id="status" role="status" aria-live="polite" class="status"></p>
+      </form>
+      <section id="response" class="response" hidden aria-live="polite" aria-labelledby="answer-heading">
+        <div class="answer-top"><h2 id="answer-heading">Answer</h2><span id="route" class="tag"></span></div>
+        <p id="transcript" class="fine" hidden></p><p id="answer"></p><p id="redacted" class="fine" hidden>Personal details were removed.</p>
+        <div id="citations"></div><button type="button" id="listen" class="secondary">▶ Play answer</button>
+      </section>
+    </section>
+    <aside class="panel side" aria-labelledby="examples-heading">
+      <p class="eyebrow">TRY IT</p><h2 id="examples-heading">Sample questions</h2>
+      <div class="examples">
+        <button type="button" class="example" data-question="What is the deadline to submit business expenses?">What is the deadline to submit business expenses?<span aria-hidden="true">↗</span></button>
+        <button type="button" class="example" data-question="How do I reset my password?">How do I reset my password?<span aria-hidden="true">↗</span></button>
+        <button type="button" class="example" data-question="How many annual leave days does E102 have left?">How many annual leave days does E102 have left?<span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="scope"><strong>Demo data only</strong><p>The policy documents and employee records are fictional. Ask about your own demo record, E102.</p></div>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

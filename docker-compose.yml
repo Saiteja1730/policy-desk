@@ -1,0 +1,46 @@
+services:
+  app:
+    build: .
+    ports:
+      - '127.0.0.1:${PORT:-3000}:3000'
+    environment:
+      PORT: '3000'
+      DATABASE_URL: postgresql://helpdesk_reader:sample_reader_password@postgres:5432/helpdesk
+      QDRANT_URL: http://qdrant:6333
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      USE_OPENAI_GENERATION: ${USE_OPENAI_GENERATION:-false}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4.1-mini}
+      OPENAI_STT_MODEL: ${OPENAI_STT_MODEL:-whisper-1}
+      OPENAI_TTS_MODEL: ${OPENAI_TTS_MODEL:-gpt-4o-mini-tts}
+      OPENAI_TTS_VOICE: ${OPENAI_TTS_VOICE:-alloy}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    restart: on-failure:3
+  postgres:
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_DB: helpdesk
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: sample_admin_password
+    ports:
+      - '127.0.0.1:5433:5432'
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, helpdesk]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - ./db/001_seed.sql:/docker-entrypoint-initdb.d/001_seed.sql:ro
+      - postgres_data:/var/lib/postgresql/data
+  qdrant:
+    image: qdrant/qdrant:v1.20.4
+    ports:
+      - '127.0.0.1:6333:6333'
+    volumes:
+      - qdrant_data:/qdrant/storage
+volumes:
+  postgres_data:
+  qdrant_data:
