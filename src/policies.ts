@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import type { Citation, Section } from './types.js';
 import { isInjection, redact } from './guardrails.js';
+import { embeddingDims, embeddingModel } from './embed.js';
 
 const docs = ['hr-leave', 'hr-workplace', 'it-access', 'it-devices'] as const;
 const aliases: Record<string, string> = {
@@ -25,7 +26,9 @@ export function sourceFor(section: Section): Citation {
 }
 export async function corpus() {
   const sections: Section[] = [];
-  const digest = createHash('sha256').update('features-v1-dim256');
+  // The collection name carries the embedding model and size, so changing either
+  // starts a fresh collection instead of querying vectors from another space.
+  const digest = createHash('sha256').update(`embeddings-v1:${embeddingModel}:${embeddingDims}`);
   for (const doc of docs) {
     const source = (await readFile(`policies/${doc}.md`, 'utf8')).replace(/\r\n/g, '\n');
     const [header, ...parts] = source.trim().split(/^## /m);
@@ -44,15 +47,4 @@ export async function corpus() {
     digest.update(doc).update(source);
   }
   return { sections, collection: `helpdesk_${digest.digest('hex').slice(0, 16)}` };
-}
-export const dims = 256;
-export function featureVector(text: string) {
-  const vec = Array<number>(dims).fill(0);
-  for (const [term, weight] of terms(text).flatMap((term, i, all): [string, number][] => i < all.length - 1 ? [[term, 1], [`${term}_${all[i+1]}`, 0.45]] : [[term, 1]])) {
-    const key = createHash('sha256').update(term).digest().readUInt32BE(0);
-    const bucket = key % dims;
-    vec[bucket] = (vec[bucket] ?? 0) + (key & 256 ? weight : -weight);
-  }
-  const norm = Math.hypot(...vec);
-  return norm ? vec.map(value => value / norm) : vec;
 }

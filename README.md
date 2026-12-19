@@ -16,6 +16,7 @@ docker compose up --build
 Open **http://localhost:3000** once the app prints `PolicyDesk is ready`. Click a sample question and then **Ask helpdesk**. If port 3000 is busy, change `PORT` in `.env` and open the matching localhost port. Stop with `docker compose down`. Use `docker compose down -v` only if you want to delete the **local demo** database and re-seed from scratch.
 
 - **No key required:** Qdrant retrieval, policy excerpts, Postgres lookups and the browser interface. The browser voice mode uses Web Speech for recognition and playback. Try current Google Chrome on `localhost` and allow microphone access. Support, network access and installed voices depend on the browser and device.
+- **Local embedding model:** The app searches policies with a real sentence-embedding model (all-MiniLM-L6-v2, ONNX) that runs inside the container. `docker compose build` downloads it once, about 25 MB, and bakes it into the image, so the running app needs no network. A host checkout downloads the same model into `models/` on the first `npm start` or `npm test`; later runs read it from disk.
 - **Optional hosted speech:** Set `OPENAI_API_KEY` in `.env` and rerun `docker compose up --build`. Select **Hosted OpenAI speech**, click **Use microphone**, speak, then click **Stop and send**. Raw audio goes to the provider **before** text redaction. The provider can charge for use. Both voice modes are for synthetic data only. Never put a real key in Git or show it on video.
 - **Optional model-written policy summaries:** With the same key, set `USE_OPENAI_GENERATION=true` and restart the app. The model receives a redacted question and one selected excerpt. If the provider fails or produces output that fails the checks, the helpdesk displays the excerpt. Leave this off for deterministic evaluation.
 
@@ -24,7 +25,7 @@ Open **http://localhost:3000** once the app prints `PolicyDesk is ready`. Click 
 ```text
 Browser text, or speech → transcript
   → LangGraph: normalize, redact and choose a route
-    ├─ Policy → Qdrant → filter and rerank → answer + citation
+    ├─ Policy → embed question → Qdrant → filter and rerank → answer + citation
     ├─ My annual leave → local MCP stdio tool → read-only Postgres view
     └─ Block / privacy refusal / out of scope
   → output redaction → render answer → optional speech playback
@@ -32,7 +33,7 @@ Browser text, or speech → transcript
 
 | Area | How it works | Trade-off |
 | --- | --- | --- |
-| Policy RAG | The app splits four Markdown files into 11 sections. It sends a 256-dimensional hashed term/bigram vector to Qdrant, reranks candidates using heading overlap, and requires a supported topic. The citation is built from the selected section ID and opens the exact section. | Small, repeatable and no embedding API key. This is lexical vector search, not a learned semantic embedding. Unsupported paraphrases can miss a section. |
+| Policy RAG | The app splits four Markdown files into 11 sections. Each section and each question is embedded locally with the all-MiniLM-L6-v2 sentence model (384 dimensions, ONNX, via transformers.js) and compared in Qdrant by cosine similarity. Candidates are reranked by heading overlap, must clear a similarity floor, and must belong to a supported topic. The citation is built from the selected section ID and opens the exact section. | Real semantic search with no embedding API key and no network at run time. Costs a one-off model download at image build (about 25 MB) and a few tens of milliseconds of CPU per question. The topic allowlist is still lexical, so a paraphrase that avoids the policy's own vocabulary can be refused even when the right section would have ranked first. |
 | Evidence and output | The default answer is the selected policy excerpt. Optional LangChain generation paraphrases one approved excerpt. The model cannot pick or call tools, and it cannot create citation URLs. | The system verifies source selection and checks some output properties, but it does not prove the model's paraphrase is entailed. |
 | Employee data | The graph recognizes self-service annual leave questions and uses a real MCP SDK client talking over stdio to a separate MCP server process. Its only tool, `get_own_annual_leave`, accepts the fixed demo ID `E102`. Its parameterized query runs as a role that can read only the `demo_self_leave` view. | There is no production identity system. The fixed demo principal is set by code, not a user-supplied claim. The database role cannot see the other synthetic employee's row. |
 | Guardrails | Normalize text; block common rule-override and prompt-disclosure instructions; redact common email, phone and ID patterns before retrieval and after answer construction. Reject unsupported intents and private lookups. Both typed and spoken questions use the same graph. | Regexes are not a complete prompt-injection defense or a general PII detector. The model cannot reach the database or act on systems even if the text filter misses something. |
@@ -63,15 +64,15 @@ Leave Compose running, keep the default port or use the same `.env` port, and us
 
 ```sh
 npm ci
-npm test                           # compiles TypeScript and runs 7 unit checks
+npm test                           # compiles TypeScript and runs 10 unit checks
 npm run test:e2e                   # 10 scenarios + 3 API, database and MCP checks
 npx playwright install chromium
 npm run test:browser               # clicks the UI and tests mocked STT/TTS wiring
 ```
 
-**Recorded results:** 7/7 unit tests passed; 13/13 integration tests passed against live PostgreSQL 17.12 and Qdrant 1.20.4; Chromium checks passed for the typed citation link, the voice transcript following the MCP route, a spoken refusal, and the small-screen layout. The Chromium test substitutes deterministic speech APIs and checks what would play. It does **not** verify your physical microphone, speaker, or a live hosted speech provider. The services were tested directly with those versions. The Compose configuration validated, but the Docker build and startup were not run in the verification environment.
+**Recorded results:** 10/10 unit tests passed, including a paraphrase check that shares no keywords with its policy section; 13/13 integration tests passed against a live PostgreSQL server (19.0 in the verification environment, where Compose pins 17.12) and Qdrant (1.12.6 there, where Compose pins 1.20.4); Chromium checks passed for the typed citation link, the voice transcript following the MCP route, a spoken refusal, and the small-screen layout. The Chromium test substitutes deterministic speech APIs and checks what would play. It does **not** verify your physical microphone, speaker, or a live hosted speech provider. The Compose configuration is unchanged; the Docker build and startup were not run in the verification environment.
 
-For host-side development: run `docker compose up -d postgres qdrant`, copy `.env.example` to `.env`, then `npm ci`, `npm run build`, and `npm start`. Run either the host app or the Compose app, not both on the same port. Leave `USE_OPENAI_GENERATION=false` when checking the exact fixture answers.
+For host-side development: run `docker compose up -d postgres qdrant`, copy `.env.example` to `.env`, then `npm ci`, `npm run build`, and `npm start`. The first start downloads the embedding model into `models/` (about 25 MB, ignored by Git); later starts load it from disk. Run either the host app or the Compose app, not both on the same port. Leave `USE_OPENAI_GENERATION=false` when checking the exact fixture answers.
 
 ## Loom walkthrough: target 3 to 4 minutes
 
@@ -87,4 +88,4 @@ For the form, prepare the public GitHub repo URL, the Loom URL, and your own ans
 
 The main engineering trade-off is making a single interface feel helpful without giving the language model an open-ended database capability. The graph separates the policy path from employee lookup. The tool accepts only a fixed demo ID, and database permissions enforce the row restriction a second time. An easy test to walk through in an interview is the contrast between `E102` and `E205` at both the HTTP and MCP boundaries.
 
-With more time: replace the fixed principal with SSO and per-employee row-level authorization; compare local semantic embeddings and the current search on a held-out set with paraphrases; add policy versioning and tests for ambiguous questions, broader PII patterns, and recorded speech across different accents. Test latency and citation precision before making claims about either.
+With more time: replace the fixed principal with SSO and per-employee row-level authorization; compare a larger embedding model and a hybrid lexical-plus-semantic ranker on a held-out set of paraphrases, and widen the topic allowlist with the results; add policy versioning and tests for ambiguous questions, broader PII patterns, and recorded speech across different accents. Test latency and citation precision before making claims about either.
