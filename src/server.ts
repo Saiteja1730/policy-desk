@@ -211,7 +211,38 @@ if (queue && config.indexing.workerEnabled) {
   stopWorker = worker.start();
 }
 
+/**
+ * Repairs an index that is missing points for an active version.
+ *
+ * The corpus in Postgres is the source of truth and the vector index is a copy of it, so a
+ * store that loses its points - a managed Qdrant on an instance without a persistent disk
+ * comes back empty after every restart - can be rebuilt from the corpus. At boot each
+ * active version is counted and only the ones with no points are queued, so a healthy index
+ * is left alone and nothing is ever cleared to force a rebuild. The idempotency key carries
+ * the boot time because a key reused across restarts would be deduplicated against the
+ * queue's own history and never run.
+ */
+const ensureIndexed = async (): Promise<void> => {
+  if (!queue || !config.indexing.workerEnabled || vectorsReady !== 'ok') return;
+  const boot = Date.now();
+  let queued = 0;
+  for (const document of await store.listDocuments()) {
+    if (!document.activeVersionId) continue;
+    const present = await vectors.countByVersion(document.activeVersionId).catch(() => -1);
+    if (present !== 0) continue;
+    const job = await queue.enqueue({
+      kind: 'index', documentId: document.documentId, versionId: document.activeVersionId,
+      idempotencyKey: `bootstrap:${document.activeVersionId}:${boot}`, createdBy: 'boot',
+    });
+    if (job.created) queued += 1;
+  }
+  if (queued) log({ event: 'index_rebuilt_from_corpus', versions: queued });
+};
+
 const policies = queue ? new PolicyAdminService({ store, queue, indexer, vectors, cache, bus, logger: warn }) : undefined;
+
+// Fire and forget: the service should start answering /healthz while this runs.
+void ensureIndexed().catch(error => warn({ event: 'index_bootstrap_failed', detail: (error as Error).message }));
 
 // ---- classifier, generator, tools, voice -----------------------------------
 const intent = await loadIntentRouter({ embed });
