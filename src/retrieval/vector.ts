@@ -55,16 +55,17 @@ export class QdrantVectorSearcher implements VectorSearcher {
     private readonly url: string,
     private readonly collection: string,
     private readonly byId: Map<number, string>,
+    private readonly apiKey?: string,
   ) {}
 
   static async connect(options: {
-    url: string; collection: string; chunks: readonly Chunk[]; vectors: readonly number[][]; dims: number;
+    url: string; collection: string; chunks: readonly Chunk[]; vectors: readonly number[][]; dims: number; apiKey?: string;
   }): Promise<QdrantVectorSearcher> {
     const base = options.url.replace(/\/+$/, '');
     const path = `/collections/${options.collection}`;
     const call = (route: string, method: string, body?: unknown) => fetch(base + route, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(options.apiKey ? { 'api-key': options.apiKey } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
       redirect: 'error',
       signal: AbortSignal.timeout(4500),
@@ -109,13 +110,13 @@ export class QdrantVectorSearcher implements VectorSearcher {
     });
     if (!indexed.ok) throw Error('Could not index policy chunks');
 
-    return new QdrantVectorSearcher(base, options.collection, new Map(options.chunks.map(chunk => [chunk.id, chunk.chunkId])));
+    return new QdrantVectorSearcher(base, options.collection, new Map(options.chunks.map(chunk => [chunk.id, chunk.chunkId])), options.apiKey);
   }
 
   async search(vector: number[], limit: number, allowed: readonly AccessLevel[], todayTs: number): Promise<Scored[]> {
     const response = await fetch(`${this.url}/collections/${this.collection}/points/query`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(this.apiKey ? { 'api-key': this.apiKey } : {}) },
       body: JSON.stringify({
         query: vector,
         limit,

@@ -1,4 +1,5 @@
 import { connect, type Socket } from 'node:net';
+import { connect as connectTls } from 'node:tls';
 
 // A small Redis client, written against the wire protocol rather than a library.
 //
@@ -7,8 +8,9 @@ import { connect, type Socket } from 'node:net';
 // dependencies is easier to audit than a dependency tree, and it lets the test suite start a
 // real server, a stub, or nothing at all without a second implementation of the protocol.
 //
-// What it deliberately does not do: clustering, sentinel, RESP3 push types, TLS. If this
-// ever needs any of those, replace it with a library - the surface is one class.
+// What it deliberately does not do: clustering, sentinel, RESP3 push types. A `rediss://`
+// URL (a managed Redis such as Upstash) opens a TLS socket; everything above the socket is
+// identical, so the protocol code below does not care which one it is.
 
 export class RedisError extends Error {
   constructor(readonly reply: string, readonly command: string) {
@@ -78,9 +80,11 @@ export function parseReply(buffer: Buffer): { value: unknown; rest: Buffer } | u
   }
 }
 
-export function parseRedisUrl(url: string): { host: string; port: number; username?: string; password?: string; db?: number } {
+export function parseRedisUrl(url: string): { host: string; port: number; username?: string; password?: string; db?: number; tls: boolean } {
   const parsed = new URL(url);
-  if (parsed.protocol !== 'redis:') throw new Error(`Only redis:// URLs are supported, got ${parsed.protocol}`);
+  if (parsed.protocol !== 'redis:' && parsed.protocol !== 'rediss:') {
+    throw new Error(`Only redis:// and rediss:// URLs are supported, got ${parsed.protocol}`);
+  }
   const db = parsed.pathname.replace(/^\//, '');
   return {
     host: parsed.hostname || '127.0.0.1',
@@ -88,7 +92,16 @@ export function parseRedisUrl(url: string): { host: string; port: number; userna
     username: parsed.username ? decodeURIComponent(parsed.username) : undefined,
     password: parsed.password ? decodeURIComponent(parsed.password) : undefined,
     db: db ? Number(db) : undefined,
+    tls: parsed.protocol === 'rediss:',
   };
+}
+
+/** One socket, plain or TLS. A managed Redis terminates TLS with a certificate for its own
+ *  hostname, which is what `servername` is for. */
+function openSocket(target: { host: string; port: number; tls: boolean }): Socket {
+  return target.tls
+    ? connectTls({ host: target.host, port: target.port, servername: target.host })
+    : connect({ host: target.host, port: target.port });
 }
 
 export class RedisClient {
@@ -112,7 +125,7 @@ export class RedisClient {
 
   static async connect(options: RedisOptions): Promise<RedisClient> {
     const target = parseRedisUrl(options.url);
-    const socket = connect({ host: target.host, port: target.port });
+    const socket = openSocket(target);
     socket.setNoDelay(true);
     const client = new RedisClient(socket, options);
     await new Promise<void>((resolve, reject) => {
@@ -133,7 +146,7 @@ export class RedisClient {
   /** A second connection in subscribe mode: push messages are not replies to a command. */
   async subscriber(): Promise<RedisClient> {
     const target = parseRedisUrl(this.options.url);
-    const socket = connect({ host: target.host, port: target.port });
+    const socket = openSocket(target);
     socket.setNoDelay(true);
     const child = new RedisClient(socket, this.options, new Map(), true);
     await new Promise<void>((resolve, reject) => {

@@ -41,11 +41,25 @@ $roles$;
 
 -- Least privilege at the role level. NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOBYPASSRLS are
 -- defaults for CREATE ROLE but are stated so a later ALTER cannot quietly widen them.
-ALTER ROLE helpdesk_read        NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION;
-ALTER ROLE helpdesk_write       NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION;
-ALTER ROLE helpdesk_auth        NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION;
-ALTER ROLE helpdesk_audit_read  NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION;
-ALTER ROLE helpdesk_owner       NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION;
+--
+-- A managed Postgres (Neon, and most hosted providers) does not give the database owner the
+-- SUPERUSER attribute, and only a superuser may set that attribute, even to NO. Where this
+-- script is run by a non-superuser the block below is skipped: the roles were created two
+-- statements ago and CREATE ROLE already gave them exactly these attributes, so nothing is
+-- weakened. Every other statement in this file runs either way.
+DO $hardening$
+DECLARE is_super boolean;
+BEGIN
+  SELECT rolsuper INTO is_super FROM pg_roles WHERE rolname = current_user;
+  IF is_super THEN
+    EXECUTE 'ALTER ROLE helpdesk_read        NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION';
+    EXECUTE 'ALTER ROLE helpdesk_write       NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION';
+    EXECUTE 'ALTER ROLE helpdesk_auth        NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION';
+    EXECUTE 'ALTER ROLE helpdesk_audit_read  NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION';
+    EXECUTE 'ALTER ROLE helpdesk_owner       NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOREPLICATION';
+  END IF;
+END
+$hardening$;
 
 -- A runaway query must not hold a pooled connection, and an abandoned transaction must
 -- not keep its identity context alive.

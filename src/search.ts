@@ -42,11 +42,11 @@ export function selectSection(hits: readonly { id: number; score: number }[], se
   return ranked[0]?.section;
 }
 
-export async function qdrantSearch(url: string, collection: string, sections: Section[], embed: Embedder = embedWithModel): Promise<PolicySearch> {
+export async function qdrantSearch(url: string, collection: string, sections: Section[], embed: Embedder = embedWithModel, apiKey?: string): Promise<PolicySearch> {
   const base = url.replace(/\/+$/, '');
   const path = `/collections/${collection}`;
   const call = (route: string, method: string, data?: unknown) => fetch(base + route, {
-    method, headers: { 'Content-Type': 'application/json' }, body: data === undefined ? undefined : JSON.stringify(data),
+    method, headers: { 'Content-Type': 'application/json', ...(apiKey ? { 'api-key': apiKey } : {}) }, body: data === undefined ? undefined : JSON.stringify(data),
     redirect: 'error', signal: AbortSignal.timeout(4500),
   });
   let ready = false;

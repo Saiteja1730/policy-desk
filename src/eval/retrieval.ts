@@ -97,7 +97,7 @@ async function main(): Promise<void> {
   try {
     const collection = `helpdesk_chunks_${(await import('node:crypto')).createHash('sha256')
       .update(`${embeddingModel}:${embeddingDims}:${chunks.map(chunk => `${chunk.chunkId}:${chunk.text}`).join('|')}`).digest('hex').slice(0, 16)}`;
-    vectorSearcher = await QdrantVectorSearcher.connect({ url: qdrantUrl, collection, chunks, vectors, dims: embeddingDims });
+    vectorSearcher = await QdrantVectorSearcher.connect({ url: qdrantUrl, collection, chunks, vectors, dims: embeddingDims, apiKey: process.env.QDRANT_API_KEY });
     vectorStore = `qdrant (${collection})`;
   } catch (error) {
     vectorSearcher = new InMemoryVectorSearcher(chunks, vectors);
@@ -143,7 +143,7 @@ async function main(): Promise<void> {
 
   // The shipped pipeline, imported unchanged, over its own collection.
   const legacyCorpus = await corpus();
-  const legacySearch = await qdrantSearch(qdrantUrl, legacyCorpus.collection, legacyCorpus.sections);
+  const legacySearch = await qdrantSearch(qdrantUrl, legacyCorpus.collection, legacyCorpus.sections, undefined, process.env.QDRANT_API_KEY);
 
   const runPipeline = async (name: string, question: Question): Promise<PipelineResult> => {
     const started = performance.now();

@@ -109,6 +109,8 @@ const collectionInfo = z.object({ result: z.object({ config: z.object({ params: 
 
 export type QdrantOptions = {
   url: string;
+  /** Qdrant Cloud API key. Absent for a self-hosted instance. */
+  apiKey?: string;
   collection: string;
   dims: number;
   /** Per-request deadline. A slow index update must fail visibly, not hang a worker. */
@@ -130,7 +132,7 @@ export class QdrantVectorStore implements VectorStore {
   private async call(route: string, method: string, body?: unknown): Promise<Response> {
     return await fetch(this.base + route, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(this.options.apiKey ? { 'api-key': this.options.apiKey } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
       redirect: 'error',
       signal: AbortSignal.timeout(this.timeoutMs),

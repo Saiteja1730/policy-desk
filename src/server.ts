@@ -73,7 +73,7 @@ const today = (): string => new Date().toISOString().slice(0, 10);
 // ---- policy store, vector index and indexing pipeline ----------------------
 const store = new PolicyStore(pools.write);
 const vectors = new QdrantVectorStore({
-  url: config.qdrantUrl, collection: config.indexing.collection, dims: embeddingDims,
+  url: config.qdrantUrl, collection: config.indexing.collection, dims: embeddingDims, apiKey: config.qdrantApiKey,
 });
 let vectorsReady = 'ok';
 try { await vectors.ensure(embeddingDims); }

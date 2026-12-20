@@ -24,6 +24,9 @@ const rawSchema = z.object({
   LOGIN_WINDOW_MINUTES: z.coerce.number().int().min(1).max(120).default(15),
   API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(5).max(600).default(60),
   QDRANT_URL: z.string().trim().default('http://127.0.0.1:6333'),
+  // Qdrant Cloud authenticates every request with an api-key header. A self-hosted Qdrant
+  // needs none, so this stays empty for the compose stack and the local test bootstrap.
+  QDRANT_API_KEY: z.string().trim().optional(),
   REDIS_URL: z.string().trim().default('redis://127.0.0.1:6379'),
   RETRIEVAL_CACHE_ENABLED: flag,
   RETRIEVAL_CACHE_TTL_SECONDS: z.coerce.number().int().min(30).max(86_400).default(300),
@@ -65,6 +68,7 @@ export type Config = {
   login: { maxAttempts: number; windowMinutes: number };
   apiRateLimitPerMinute: number;
   qdrantUrl: string;
+  qdrantApiKey?: string;
   redis: { url: string; cacheEnabled: boolean; cacheTtlSeconds: number };
   indexing: { workerEnabled: boolean; maxAttempts: number; collection: string; maxUploadBytes: number };
   openai: { apiKey?: string; generation: boolean; chatModel: string; sttModel: string; ttsModel: string; ttsVoice: string };
@@ -136,6 +140,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     login: { maxAttempts: env.LOGIN_MAX_ATTEMPTS, windowMinutes: env.LOGIN_WINDOW_MINUTES },
     apiRateLimitPerMinute: env.API_RATE_LIMIT_PER_MINUTE,
     qdrantUrl: env.QDRANT_URL,
+    qdrantApiKey: env.QDRANT_API_KEY,
     redis: { url: env.REDIS_URL, cacheEnabled: env.RETRIEVAL_CACHE_ENABLED, cacheTtlSeconds: env.RETRIEVAL_CACHE_TTL_SECONDS },
     indexing: {
       workerEnabled: env.INDEX_WORKER_ENABLED, maxAttempts: env.INDEX_JOB_MAX_ATTEMPTS,
