@@ -294,8 +294,10 @@ holdout written after the model was frozen (`npm run eval:abstention`):
 | holdout-40 | judge + correction | 15.0% | 55.0% |
 
 The fix is close to free on the Phase 4 set and costs real false refusals on the holdout; the
-report publishes the whole threshold curve rather than one row, and lists the questions each
-side gets wrong.
+report publishes the whole threshold curve rather than one row, lists the questions each side
+gets wrong, and states what the correction pass recovered (7 answerable questions) and what it
+lost (7 unanswerable ones). `maxAttempts` on the corrective retriever is a parameter, so the
+operating point can be moved without touching code.
 
 ## What is next (Phase 6)
 

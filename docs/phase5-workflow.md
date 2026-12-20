@@ -108,9 +108,10 @@ What the numbers say, including the parts that are not flattering:
   unanswerable questions are closer to the library's actual vocabulary ("religious holidays",
   "overtime meals", "flexible working hours"), which is exactly where a coverage judge is
   weakest.
-- Correction helps and hurts: it recovered 5 answerable questions the one-shot pass refused,
-  and lost 3 unanswerable ones that pass had refused. Expanding a query with retrieved
-  headings raises coverage, and coverage is what the judge measures.
+- Correction helps and hurts, and the report names the questions in both directions: it
+  recovers answerable questions the one-shot pass refused, and it answers some unanswerable
+  ones that pass had refused. Expanding a query with retrieved headings raises coverage, and
+  coverage is exactly what the judge measures.
 - The known failure mode is symmetric. A keyword-free paraphrase ("my machine vanished from
   the hotel room") shares no vocabulary with the corpus; an absent topic that reuses library
   words ("bereavement leave entitlement") shares plenty. Both are in the per-question CSV.

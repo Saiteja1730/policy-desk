@@ -234,8 +234,10 @@ async function main(): Promise<void> {
   // What correction actually did, question by question, rather than as a claim.
   const rescued = questions.filter(question => question.answerable
     && outcomes.get(`${question.id}|corrective_1`)!.abstained && !outcomes.get(`${question.id}|corrective_3`)!.abstained);
+  // The other direction: unanswerable questions the one-shot pass refused and the corrected
+  // pass answered. That is a miss the correction introduced, not a win.
   const unmasked = questions.filter(question => !question.answerable
-    && !outcomes.get(`${question.id}|corrective_1`)!.abstained && outcomes.get(`${question.id}|corrective_3`)!.abstained);
+    && outcomes.get(`${question.id}|corrective_1`)!.abstained && !outcomes.get(`${question.id}|corrective_3`)!.abstained);
   const report = [
     '# Abstention evaluation: before and after corrective retrieval',
     '',
