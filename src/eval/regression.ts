@@ -164,6 +164,17 @@ async function main(): Promise<void> {
   const hardFailed = failed.filter(check => check.hard);
 
   await mkdir(OUT_DIR, { recursive: true });
+  // The machine-readable copy the evaluation dashboard reads. The CSV and the markdown are
+  // for a person; this is for the UI, and it is written from the same array so the three
+  // cannot disagree.
+  await writeFile(`${OUT_DIR}/report.json`, `${JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    ragRunAt: current.rag.generatedAt,
+    securityRunAt: current.security.generatedAt,
+    baseline: { rag: ragBaseline.generatedAt, security: securityBaseline.generatedAt },
+    checks: checks.map(check => ({ name: check.name, ok: check.ok, hard: check.hard, detail: check.detail })),
+    failed: failed.length, hardFailed: hardFailed.length,
+  }, null, 2)}\n`);
   await writeFile(`${OUT_DIR}/checks.csv`, ['check,ok,hard,detail', ...checks.map(check => `${check.name},${check.ok},${check.hard},"${check.detail}"`)].join('\n') + '\n');
   await writeFile(`${OUT_DIR}/report.md`, [
     '# Evaluation regression gate',
