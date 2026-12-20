@@ -56,12 +56,23 @@ function show(result, fromVoice) {
   $('#listen').hidden = !supportsTts && !result.audio;
   if (fromVoice && $('#auto-speak').checked) void play();
 }
+const csrfToken = () => document.cookie.split('; ').find(row => row.startsWith('sd_csrf='))?.slice('sd_csrf='.length) ?? '';
 async function request(path, body, headers) {
-  const res = await fetch(path, { method: 'POST', headers, body, signal: AbortSignal.timeout(55000) });
+  const res = await fetch(path, { method: 'POST', headers: { ...headers, 'x-csrf-token': csrfToken() }, body, signal: AbortSignal.timeout(55000) });
+  // A missing or revoked session sends the user back to the sign-in page rather than
+  // leaving a broken console behind.
+  if (res.status === 401) { window.location.assign('/login.html'); throw Error('Your session ended. Sign in again.'); }
   const result = await res.json();
   if (!res.ok) throw Error(result.error || 'The request failed.');
   return result;
 }
+fetch('/api/auth/session', { headers: { accept: 'application/json' } })
+  .then(res => res.ok ? res.json() : Promise.reject(res.status))
+  .then(session => { $('#who').textContent = `${session.employee.fullName} · ${session.employee.role.replace('_', ' ')}`; })
+  .catch(() => window.location.assign('/login.html'));
+document.querySelector('#signout').addEventListener('click', async () => {
+  try { await request('/api/auth/logout', undefined, {}); } finally { window.location.assign('/login.html'); }
+});
 async function ask(question, fromVoice) {
   if (busy || !question.trim()) return;
   stopAudio(); busyState(true); status('Checking the helpdesk…');

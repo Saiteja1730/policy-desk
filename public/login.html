@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | SecureDesk AI</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/login.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="shell bar-inner"><a href="/login.html" class="brand"><span class="brand-mark" aria-hidden="true">S</span>SecureDesk AI</a><span class="tag"><span class="dot"></span>Fictional company data</span></div></header>
+<main class="shell layout">
+  <section class="intro" aria-labelledby="title">
+    <p class="eyebrow">EMPLOYEE SUPPORT</p>
+    <h1 id="title">Sign in</h1>
+    <p>Use your work account. Every answer, tool call and record lookup is tied to the employee who signed in.</p>
+  </section>
+  <section class="panel assistant" style="max-width:460px">
+    <form id="login-form">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required minlength="3" maxlength="40" autocapitalize="none" spellcheck="false">
+      <label for="password" style="margin-top:12px">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
+      <div class="actions"><button type="submit" id="signin" class="primary">Sign in</button></div>
+      <p id="status" role="status" aria-live="polite" class="status"></p>
+    </form>
+    <div class="scope"><strong>Demo accounts</strong><p>Fictional staff only. Passwords are in the README, for example <code>rohan.mehta</code> (employee), <code>ananya.gupta</code> (HR), <code>vikram.nair</code> (IT), <code>meera.joshi</code> (auditor).</p></div>
+  </section>
+</main>
+</body>
+</html>

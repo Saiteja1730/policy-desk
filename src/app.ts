@@ -1,0 +1,349 @@
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import express, { type ErrorRequestHandler, type Request, type RequestHandler, type Response } from 'express';
+import multer from 'multer';
+import { z } from 'zod';
+import type { Config } from './config.js';
+import { recordAudit, type AuditOutcome } from './auth/audit.js';
+import { sessionClearCookies, sessionSetCookies } from './auth/cookies.js';
+import { hashPassword, needsRehash, verifyPassword } from './auth/passwords.js';
+import { lockoutMinutes, SlidingWindowLimiter } from './auth/rate-limit.js';
+import { signSessionToken } from './auth/jwt.js';
+import { createSession, revokeSession } from './auth/sessions.js';
+import {
+  authenticate, rateLimit, requestContext, requestIp, requireAuth, requireCsrf, requirePageAuth,
+  sameOriginOnly, securityHeaders,
+} from './auth/middleware.js';
+import { withIdentity, type Pools } from './db/pool.js';
+import type { Role } from './db/roles.js';
+import { buildAgent } from './graph.js';
+import type { McpTools } from './mcp-client.js';
+import type { PolicySearch } from './search.js';
+import { normalize, redact } from './guardrails.js';
+import type { Reply, Section } from './types.js';
+import type { Voice } from './voice.js';
+
+// A placeholder hash with the current parameters, verified against a random password that
+// is thrown away. Unknown usernames still pay the full scrypt cost, so response timing does
+// not reveal whether an account exists.
+const DUMMY_PASSWORD_HASH = 'scrypt$32768$8$1$xdIppPl+8z7sQ5y2869zjw==$foScnOU2eF93jUBr5OROMvQ22gqTXLoS8gX/lHGcnF4=';
+
+export type AppDeps = {
+  config: Config;
+  pools: Pools;
+  search: PolicySearch;
+  sections: Section[];
+  tools: McpTools;
+  voice?: Voice;
+  generate?: (question: string, section: Section) => Promise<string | undefined>;
+};
+
+const escapeHtml = (value: string): string =>
+  value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character] ?? character));
+
+export function createApp(deps: AppDeps): express.Express {
+  const { config, pools, tools } = deps;
+  const app = express();
+  app.disable('x-powered-by');
+  if (config.trustProxy) app.set('trust proxy', 'loopback');
+
+  app.use(requestContext());
+  app.use(securityHeaders());
+  app.use(sameOriginOnly());
+  // Identity is attached here and nowhere else: one verified session, one principal.
+  app.use(authenticate(pools.auth, config));
+
+  const audit = (req: Request, entry: { event: string; outcome: AuditOutcome; subjectEmployeeId?: string | null; detail?: Record<string, string | number | boolean | null> }) =>
+    recordAudit(pools.auth, {
+      requestId: req.requestId,
+      event: entry.event,
+      outcome: entry.outcome,
+      actorEmployeeId: req.auth?.identity.employeeId ?? null,
+      actorRole: req.auth?.identity.role ?? null,
+      sessionId: req.auth?.identity.sessionId ?? null,
+      subjectEmployeeId: entry.subjectEmployeeId ?? null,
+      ip: requestIp(req),
+      detail: entry.detail,
+    });
+
+  const rbac = (...roles: Role[]): RequestHandler => (req, res, next) => {
+    if (!req.auth) { res.status(401).json({ error: 'Sign in to continue.' }); return; }
+    if (!roles.includes(req.auth.identity.role)) {
+      void audit(req, { event: 'rbac_denied', outcome: 'denied', detail: { route: req.path, required: roles.join(','), actual: req.auth.identity.role } });
+      res.status(403).json({ error: 'Your role does not allow this action.' });
+      return;
+    }
+    next();
+  };
+
+  // Rate limits are per key, not global. Login is limited twice: per account+address, and
+  // per address across all accounts.
+  const loginLimiter = new SlidingWindowLimiter({ limit: config.login.maxAttempts, windowMs: config.login.windowMinutes * 60_000 });
+  // The per-account limiter above is the tight one. The per-address limiter is a flood
+  // guard only, because a shared office address must not lock out a whole team.
+  const loginIpLimiter = new SlidingWindowLimiter({ limit: Math.max(50, config.login.maxAttempts * 10), windowMs: config.login.windowMinutes * 60_000 });
+  const chatLimiter = new SlidingWindowLimiter({ limit: config.apiRateLimitPerMinute, windowMs: 60_000 });
+
+  const answer = buildAgent({
+    search: deps.search,
+    leave: identity => tools.leaveBalance(identity),
+    generate: deps.generate,
+    onRefusal: (reason, identity) => {
+      // The refusal is recorded against the authenticated employee, never against text.
+      recordAudit(pools.auth, {
+        requestId: 'graph', event: 'guardrail_refusal', outcome: 'denied',
+        actorEmployeeId: identity.employeeId, actorRole: identity.role, sessionId: identity.sessionId,
+        detail: { reason },
+      }).catch(() => undefined);
+    },
+  });
+
+  // ---- health -------------------------------------------------------------
+  app.get('/healthz', (_req, res) => { res.json({ status: 'ok' }); });
+  app.get('/readyz', async (_req, res) => {
+    try {
+      await pools.read.query('SELECT 1');
+      res.json({ status: 'ready' });
+    } catch { res.status(503).json({ status: 'degraded' }); }
+  });
+
+  // ---- authentication -----------------------------------------------------
+  const loginInput = z.object({
+    username: z.string().trim().toLowerCase().min(3).max(40).regex(/^[a-z][a-z0-9._-]{2,39}$/),
+    password: z.string().min(1).max(200),
+  }).strict();
+
+  app.post('/api/auth/login', express.json({ limit: '2kb' }), rateLimit(loginIpLimiter, req => requestIp(req) ?? 'unknown'), async (req, res) => {
+    const parsed = loginInput.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'Enter your username and password.' }); return; }
+    const { username, password } = parsed.data;
+    const address = requestIp(req) ?? 'unknown';
+
+    const accountLimit = loginLimiter.consume(`${address}|${username}`);
+    if (!accountLimit.allowed) {
+      await audit(req, { event: 'login_rate_limited', outcome: 'denied', detail: { scope: 'account' } });
+      res.setHeader('Retry-After', String(accountLimit.retryAfterSeconds));
+      res.status(429).json({ error: 'Too many sign-in attempts. Try again in a few minutes.' });
+      return;
+    }
+
+    const found = await pools.auth.query<{
+      employee_id: string; password_hash: string; must_change: boolean; failed_attempts: number; locked_until: Date | null;
+      status: string; role: Role; full_name: string;
+    }>('SELECT employee_id, password_hash, must_change, failed_attempts, locked_until, status, role, full_name FROM auth.resolve_credential($1)', [username]);
+    const row = found.rows[0];
+
+    if (row?.locked_until && row.locked_until.getTime() > Date.now()) {
+      await audit(req, { event: 'login_locked', outcome: 'denied', subjectEmployeeId: row.employee_id, detail: { retry_after_s: Math.ceil((row.locked_until.getTime() - Date.now()) / 1000) } });
+      res.status(429).json({ error: 'This account is temporarily locked after repeated failed sign-ins.' });
+      return;
+    }
+
+    const verified = await verifyPassword(password, row?.password_hash ?? DUMMY_PASSWORD_HASH);
+    const usable = Boolean(row) && row?.status === 'active';
+    if (!row || !verified || !usable) {
+      if (row) {
+        const attempts = row.failed_attempts + 1;
+        const lockMinutes = lockoutMinutes(attempts, config.login.maxAttempts);
+        await pools.auth.query(
+          `UPDATE auth.credential
+             SET failed_attempts = $2,
+                 locked_until = CASE WHEN $3::int > 0 THEN now() + make_interval(mins => $3::int) ELSE locked_until END
+           WHERE employee_id = $1`,
+          [row.employee_id, attempts, lockMinutes],
+        );
+      }
+      await audit(req, {
+        event: 'login_failed', outcome: 'failed',
+        subjectEmployeeId: row?.employee_id ?? null,
+        detail: { reason: !row ? 'unknown_account' : !verified ? 'bad_password' : 'account_not_active' },
+      });
+      // One message for every failure mode: the response never says which part was wrong.
+      res.status(401).json({ error: 'Username or password is incorrect.' });
+      return;
+    }
+
+    // Rehash on login when the stored parameters are weaker than current policy.
+    if (needsRehash(row.password_hash)) {
+      const upgraded = await hashPassword(password);
+      await pools.auth.query('UPDATE auth.credential SET password_hash = $2, password_changed_at = now() WHERE employee_id = $1', [row.employee_id, upgraded]);
+    }
+    await pools.auth.query('UPDATE auth.credential SET failed_attempts = 0, locked_until = NULL WHERE employee_id = $1', [row.employee_id]);
+    loginLimiter.reset(`${address}|${username}`);
+
+    const who = { role: row.role, full_name: row.full_name };
+
+    const session = await createSession(pools.auth, {
+      employeeId: row.employee_id, role: who.role, fullName: who.full_name,
+      ttlMinutes: config.sessionTtlMinutes, ip: requestIp(req), userAgent: req.get('user-agent') ?? null,
+    });
+    // The cookie carries a signed JWT whose `sid` claim names the server-side session. The
+    // raw session id never leaves the server; the database stores only its hash.
+    const token = signSessionToken(
+      { sub: row.employee_id, sid: session.sid, role: who.role, jti: randomUUID() },
+      config.sessionSecret, config.sessionTtlMinutes * 60,
+    ).token;
+    for (const cookie of sessionSetCookies({ sid: token, csrfToken: session.csrfToken, maxAgeSeconds: config.sessionTtlMinutes * 60, secure: config.cookieSecure })) {
+      res.append('Set-Cookie', cookie);
+    }
+    await audit(req, {
+      event: 'login_success', outcome: 'allowed', subjectEmployeeId: row.employee_id,
+      detail: { role: who.role },
+    });
+    // The session identity is not on the request yet, so the audit entry above records the
+    // actor explicitly rather than from middleware state.
+    await recordAudit(pools.auth, {
+      requestId: req.requestId, event: 'session_created', outcome: 'allowed',
+      actorEmployeeId: row.employee_id, actorRole: who.role, sessionId: session.sid, ip: requestIp(req),
+      detail: { expires_at: session.expiresAt.toISOString() },
+    });
+    res.json({ employee: { employeeId: row.employee_id, fullName: who.full_name, role: who.role }, csrfToken: session.csrfToken, expiresAt: session.expiresAt.toISOString() });
+  });
+
+  app.get('/api/auth/session', requireAuth(), (req, res) => {
+    const { identity, session } = req.auth!;
+    res.json({
+      employee: { employeeId: identity.employeeId, fullName: session.full_name, role: identity.role },
+      expiresAt: session.expires_at.toISOString(),
+    });
+  });
+
+  app.post('/api/auth/logout', requireAuth(), requireCsrf(), async (req, res) => {
+    const { identity } = req.auth!;
+    await revokeSession(pools.auth, identity.sessionId, 'logout');
+    for (const cookie of sessionClearCookies(config.cookieSecure)) res.append('Set-Cookie', cookie);
+    await audit(req, { event: 'logout', outcome: 'allowed' });
+    res.json({ ok: true });
+  });
+
+  // ---- employee self-service (through MCP) --------------------------------
+  app.get('/api/me', requireAuth(), async (req, res) => {
+    try {
+      const profile = await tools.profile(req.auth!.identity);
+      res.json({ profile });
+    } catch { res.status(503).json({ error: 'Your profile is temporarily unavailable.' }); }
+  });
+
+  app.get('/api/me/leave', requireAuth(), async (req, res) => {
+    try {
+      const balance = await tools.leaveBalance(req.auth!.identity);
+      await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_my_leave_balance' } });
+      res.json({ balance });
+    } catch {
+      await audit(req, { event: 'tool_call', outcome: 'failed', detail: { tool: 'get_my_leave_balance' } });
+      res.status(503).json({ error: 'Your leave balance is temporarily unavailable.' });
+    }
+  });
+
+  app.get('/api/me/tickets', requireAuth(), async (req, res) => {
+    try {
+      res.json({ tickets: await tools.tickets(req.auth!.identity) });
+    } catch { res.status(503).json({ error: 'Your tickets are temporarily unavailable.' }); }
+  });
+
+  app.get('/api/holidays', requireAuth(), async (req, res) => {
+    try { res.json({ holidays: await tools.holidays(req.auth!.identity) }); }
+    catch { res.status(503).json({ error: 'The holiday calendar is temporarily unavailable.' }); }
+  });
+
+  // ---- administration, each role gets exactly one door -------------------
+  app.get('/api/admin/employees', requireAuth(), rbac('hr_admin'), async (req, res) => {
+    const rows = await withIdentity(pools.read, req.auth!.identity, client =>
+      client.query<{ employee_id: string; full_name: string; job_title: string; department: string; role: string }>(
+        'SELECT employee_id, full_name, job_title, department, role FROM helpdesk.v_my_profile ORDER BY employee_id'));
+    res.json({ employees: rows.rows });
+  });
+
+  app.get('/api/admin/leave', requireAuth(), rbac('hr_admin'), async (req, res) => {
+    const rows = await withIdentity(pools.read, req.auth!.identity, client =>
+      client.query<{ employee_id: string; annual_days_left: string }>(
+        'SELECT employee_id, annual_days_left FROM helpdesk.v_my_leave ORDER BY employee_id'));
+    res.json({ balances: rows.rows });
+  });
+
+  app.get('/api/it/tickets', requireAuth(), rbac('it_admin'), async (req, res) => {
+    const rows = await withIdentity(pools.read, req.auth!.identity, client =>
+      client.query('SELECT id::text, employee_id, subject, category, status, created_at FROM helpdesk.v_my_tickets ORDER BY created_at DESC LIMIT 100'));
+    res.json({ tickets: rows.rows });
+  });
+
+  app.get('/api/audit/recent', requireAuth(), rbac('auditor'), async (req, res) => {
+    // The auditor role holds SELECT on this view and nothing else: no employee records, no
+    // credentials, no sessions.
+    const limit = Math.min(Number(req.query.limit ?? 50) || 50, 200);
+    const rows = await pools.audit.query(
+      `SELECT id, ts, request_id, event, outcome, actor_employee_id, subject_employee_id, actor_role, session_id, detail
+       FROM auth.v_audit ORDER BY ts DESC LIMIT $1`, [limit]);
+    res.json({ events: rows.rows });
+  });
+
+  // ---- chat and voice -----------------------------------------------------
+  const input = z.object({ question: z.string().max(500).transform(normalize).pipe(z.string().min(1)) }).strict();
+  const uploads = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0, parts: 2 } });
+
+  app.post('/api/chat', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), express.json({ limit: '4kb' }), async (req, res) => {
+    const parsed = input.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'Send one nonblank question of at most 500 characters.' }); return; }
+    const result: Reply = await answer(parsed.data.question, req.auth!.identity);
+    await audit(req, { event: 'chat', outcome: 'allowed', detail: { route: result.route } });
+    res.json(result);
+  });
+
+  app.post('/api/voice', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), uploads.single('audio'), async (req, res) => {
+    const voice = deps.voice;
+    if (!voice) { res.status(503).json({ error: 'Hosted voice is not configured. Use browser voice instead.' }); return; }
+    if (!req.file?.size || !supportedAudioType(req.file.mimetype)) { res.status(400).json({ error: 'Send a supported microphone recording.' }); return; }
+    let parsed;
+    try { parsed = input.safeParse({ question: await voice.transcribe(req.file.buffer, req.file.mimetype) }); }
+    catch { res.status(502).json({ error: 'Could not transcribe audio. Try again, switch to browser voice, or type your question.' }); return; }
+    if (!parsed.success) { res.status(400).json({ error: 'No usable speech detected. Try a short English question.' }); return; }
+    const result = await answer(parsed.data.question, req.auth!.identity);
+    let audio: string | undefined;
+    try { audio = await voice.speak(result.answer); } catch { /* Browser can speak the same safe text. */ }
+    const transcript = result.route === 'blocked' ? '[blocked input]' : redact(parsed.data.question).clean;
+    await audit(req, { event: 'voice_chat', outcome: 'allowed', detail: { route: result.route } });
+    res.json({ ...result, transcript, audio } satisfies Reply & { transcript: string; audio?: string });
+  });
+
+  app.get('/api/status', (_req, res) => { res.json({ voice: deps.voice ? 'hosted' : 'browser' }); });
+
+  // ---- pages --------------------------------------------------------------
+  const publicDirectory = process.env.PUBLIC_DIR ?? fileURLToPath(new URL('../../public', import.meta.url));
+
+  app.get('/', requirePageAuth(), async (_req, res) => {
+    res.type('html').send(await readFile(`${publicDirectory}/index.html`, 'utf8'));
+  });
+
+  app.get('/index.html', requirePageAuth(), async (_req, res) => {
+    res.type('html').send(await readFile(`${publicDirectory}/index.html`, 'utf8'));
+  });
+
+  app.get('/policy/:name', requirePageAuth(), (req, res) => {
+    const list = deps.sections.filter(section => section.doc === req.params.name);
+    if (!list.length) { res.sendStatus(404); return; }
+    res.type('html').send(policyPage(list));
+  });
+
+  app.use(express.static(publicDirectory, { index: false, etag: false, maxAge: 0 }));
+
+  const errors: ErrorRequestHandler = (error, _req, res, _next) => {
+    if (res.headersSent) { res.end(); return; }
+    const bad = error instanceof multer.MulterError || (error as { status?: number })?.status === 400 || (error as { status?: number })?.status === 413;
+    res.status(bad ? 400 : 500).json({ error: bad ? 'Invalid request or recording too large.' : 'Helpdesk request failed.' });
+  };
+  app.use(errors);
+
+  return app;
+}
+
+function supportedAudioType(mime: string): boolean {
+  return ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav'].includes(mime.split(';')[0] ?? '');
+}
+
+function policyPage(list: Section[]): string {
+  const title = escapeHtml(list[0]?.title ?? 'Policy');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | SecureDesk</title><link rel="stylesheet" href="/style.css"></head><body><main class="shell source-page"><a class="back" href="/">← Back to the assistant</a><p class="eyebrow">SOURCE DOCUMENT · SYNTHETIC</p><h1>${title}</h1>${list.map(section => `<section class="panel excerpt" id="${escapeHtml(section.slug)}"><h2>${escapeHtml(section.heading)}</h2><p>${escapeHtml(section.body).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p></section>`).join('')}</main></body></html>`;
+}
+
+export type { Response };

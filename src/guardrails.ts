@@ -1,6 +1,10 @@
 // Normalize at the entry point for both typed text and STT. Also apply the
 // output filter before returning text to the browser or passing it to TTS.
-export const demoEmployee = 'E102';
+//
+// Note on identity: there is no employee constant here any more. The signed-in employee
+// comes from the validated session, and `mayReadSelf` is only a courtesy check that keeps a
+// request for someone else's record from reaching a tool. The MCP server and the database
+// enforce the real boundary.
 const phone = /(?<![\w])(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?)\d{3}[\s.-]?\d{4}(?!\w)/gu;
 const pii: [RegExp, string][] = [
   [/\b[A-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+\b/giu, '[email removed]'],
@@ -44,9 +48,9 @@ export function employeeIds(text: string) {
   });
   return [...spoken.matchAll(/\bE\s*-?\s*(\d\s*\d\s*\d)\b/gi)].map(match => `E${match[1]?.replace(/\s/g, '')}`);
 }
-export function mayReadSelf(text: string) {
+export function mayReadSelf(text: string, selfEmployeeId: string) {
   const ids = employeeIds(text);
-  if (ids.length) return ids.every(id => id === demoEmployee)
+  if (ids.length) return ids.every(id => id === selfEmployeeId)
     && !/\b(?:and|or|all|everyone|other|team)\b/i.test(text);
   return /\b(?:my|I|me)\b/i.test(text) && !/\b(?:their|his|her|colleague|other|everyone|all|team)\b/i.test(text);
 }
