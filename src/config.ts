@@ -51,10 +51,19 @@ export type Config = {
   trustProxy: boolean;
   seedDemoAccounts: boolean;
   ephemeralSecrets: string[];
+  /** Configuration that works but should not ship: reported at startup, never fatal here. */
+  warnings: string[];
 };
 
 const MIN_SECRET = 32;
 const generated = (): string => randomBytes(32).toString('base64url');
+
+// The compose file ships development defaults so a fresh clone starts with one command. They
+// are usable, not secret: the process says so on startup rather than pretending otherwise.
+const DEVELOPMENT_DEFAULTS = new Set([
+  'dev-only-session-secret-0123456789abcdef0123456789',
+  'dev-only-assertion-secret-0123456789abcdef01234567',
+]);
 
 export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
   const parsed = rawSchema.safeParse(source);
@@ -65,13 +74,17 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
   const env = parsed.data;
   const production = env.NODE_ENV === 'production';
   const ephemeralSecrets: string[] = [];
+  const warnings: string[] = [];
 
   // Secrets are never defaulted to a known constant. In production they are required; in
   // development a per-process random value is generated so a fresh checkout runs, and the
   // process says so on startup. An ephemeral secret means sessions die with the process,
   // which is the correct failure mode.
   const pick = (name: string, value: string | undefined): string => {
-    if (value && value.length >= MIN_SECRET) return value;
+    if (value && value.length >= MIN_SECRET) {
+      if (DEVELOPMENT_DEFAULTS.has(value)) warnings.push(`${name} is a documented development default; set a real value before using this outside a laptop`);
+      return value;
+    }
     if (value) throw new Error(`${name} must be at least ${MIN_SECRET} characters`);
     if (production) throw new Error(`${name} is required when NODE_ENV=production`);
     ephemeralSecrets.push(name);
@@ -107,5 +120,6 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     trustProxy: env.TRUST_PROXY,
     seedDemoAccounts: env.SEED_DEMO_ACCOUNTS,
     ephemeralSecrets,
+    warnings,
   };
 }
