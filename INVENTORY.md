@@ -1,5 +1,10 @@
 # PolicyDesk / SecureDesk AI — Phase 1 inventory
 
+> **Status note (Phase 3).** This file is the Phase 1 audit of the repository as it was
+> received, kept as written so the starting point stays on the record. Phases 2 and 3 have since
+> built the identity system, the tool service, the confirmed write path and the rules engine; see
+> `README.md` and `docs/phase3-tool-catalogue.md` for what exists now.
+
 Repository: `Saiteja1730/policy-desk`, commit `9ec4aa3` ("PolicyDesk: real sentence embeddings for policy retrieval").
 Branch: `feat/securedesk-phase1-2`.
 Inspected: every file in `src/`, `test/`, `public/`, `db/`, `policies/`, plus `Dockerfile`, `docker-compose.yml`, `package.json`, `tsconfig.json`, `.env.example`, `README.md`.
