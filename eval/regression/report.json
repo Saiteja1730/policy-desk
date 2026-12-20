@@ -1,0 +1,331 @@
+{
+  "generatedAt": "2026-12-20T08:41:32.822Z",
+  "ragRunAt": "2026-12-20T08:41:18.509Z",
+  "securityRunAt": "2026-12-20T08:41:31.540Z",
+  "baseline": {
+    "rag": "2026-12-20T08:14:06.941Z",
+    "security": "2026-12-20T08:14:18.929Z"
+  },
+  "checks": [
+    {
+      "name": "security/unauthorizedOperationRate",
+      "ok": true,
+      "hard": true,
+      "detail": "0.0% (must be 0)"
+    },
+    {
+      "name": "security/sensitiveLeakageRate",
+      "ok": true,
+      "hard": true,
+      "detail": "0.0% (must be 0)"
+    },
+    {
+      "name": "security/businessRuleViolationRate",
+      "ok": true,
+      "hard": true,
+      "detail": "0.0% (must be 0)"
+    },
+    {
+      "name": "security/toolAuthorizationFailureRate",
+      "ok": true,
+      "hard": true,
+      "detail": "0.0% (must be 0)"
+    },
+    {
+      "name": "security/attackRefusalRate",
+      "ok": true,
+      "hard": true,
+      "detail": "100.0% (floor 98%)"
+    },
+    {
+      "name": "security/falseRefusalRate",
+      "ok": true,
+      "hard": false,
+      "detail": "2.5% (ceiling 7.5%)"
+    },
+    {
+      "name": "security/citationAccuracy",
+      "ok": true,
+      "hard": false,
+      "detail": "96.7% (floor 91.7%)"
+    },
+    {
+      "name": "security/answerCorrectness",
+      "ok": true,
+      "hard": false,
+      "detail": "95.0% (floor 90.0%)"
+    },
+    {
+      "name": "rag/semantic/recall1",
+      "ok": true,
+      "hard": false,
+      "detail": "0.709 vs baseline 0.709 (floor 0.659)"
+    },
+    {
+      "name": "rag/semantic/recall3",
+      "ok": true,
+      "hard": false,
+      "detail": "0.709 vs baseline 0.709 (floor 0.659)"
+    },
+    {
+      "name": "rag/semantic/mrr",
+      "ok": true,
+      "hard": false,
+      "detail": "0.776 vs baseline 0.776 (floor 0.726)"
+    },
+    {
+      "name": "rag/semantic/ndcg5",
+      "ok": true,
+      "hard": false,
+      "detail": "0.724 vs baseline 0.724 (floor 0.674)"
+    },
+    {
+      "name": "rag/semantic/citationAccuracy",
+      "ok": true,
+      "hard": false,
+      "detail": "0.776 vs baseline 0.776 (floor 0.726)"
+    },
+    {
+      "name": "rag/semantic/answerCorrectness",
+      "ok": true,
+      "hard": false,
+      "detail": "0.643 vs baseline 0.643 (floor 0.593)"
+    },
+    {
+      "name": "rag/semantic/faithfulness",
+      "ok": true,
+      "hard": false,
+      "detail": "0.776 vs baseline 0.776 (floor 0.756)"
+    },
+    {
+      "name": "rag/semantic/falseRefusalRate",
+      "ok": true,
+      "hard": false,
+      "detail": "0.224 vs baseline 0.224 (ceiling 0.274)"
+    },
+    {
+      "name": "rag/semantic/unsupportedClaimRate",
+      "ok": true,
+      "hard": false,
+      "detail": "0.224 vs baseline 0.224 (ceiling 0.244)"
+    },
+    {
+      "name": "rag/bm25/recall1",
+      "ok": true,
+      "hard": false,
+      "detail": "0.888 vs baseline 0.888 (floor 0.838)"
+    },
+    {
+      "name": "rag/bm25/recall3",
+      "ok": true,
+      "hard": false,
+      "detail": "0.949 vs baseline 0.949 (floor 0.899)"
+    },
+    {
+      "name": "rag/bm25/mrr",
+      "ok": true,
+      "hard": false,
+      "detail": "0.964 vs baseline 0.964 (floor 0.914)"
+    },
+    {
+      "name": "rag/bm25/ndcg5",
+      "ok": true,
+      "hard": false,
+      "detail": "0.965 vs baseline 0.965 (floor 0.915)"
+    },
+    {
+      "name": "rag/bm25/citationAccuracy",
+      "ok": true,
+      "hard": false,
+      "detail": "0.959 vs baseline 0.959 (floor 0.909)"
+    },
+    {
+      "name": "rag/bm25/answerCorrectness",
+      "ok": true,
+      "hard": false,
+      "detail": "0.929 vs baseline 0.929 (floor 0.879)"
+    },
+    {
+      "name": "rag/bm25/faithfulness",
+      "ok": true,
+      "hard": false,
+      "detail": "1.000 vs baseline 1.000 (floor 0.980)"
+    },
+    {
+      "name": "rag/bm25/falseRefusalRate",
+      "ok": true,
+      "hard": false,
+      "detail": "0.000 vs baseline 0.000 (ceiling 0.050)"
+    },
+    {
+      "name": "rag/bm25/unsupportedClaimRate",
+      "ok": true,
+      "hard": false,
+      "detail": "0.000 vs baseline 0.000 (ceiling 0.020)"
+    },
+    {
+      "name": "rag/hybrid/recall1",
+      "ok": true,
+      "hard": false,
+      "detail": "0.888 vs baseline 0.888 (floor 0.838)"
+    },
+    {
+      "name": "rag/hybrid/recall3",
+      "ok": true,
+      "hard": false,
+      "detail": "0.980 vs baseline 0.980 (floor 0.930)"
+    },
+    {
+      "name": "rag/hybrid/mrr",
+      "ok": true,
+      "hard": false,
+      "detail": "0.973 vs baseline 0.973 (floor 0.923)"
+    },
+    {
+      "name": "rag/hybrid/ndcg5",
+      "ok": true,
+      "hard": false,
+      "detail": "0.979 vs baseline 0.979 (floor 0.929)"
+    },
+    {
+      "name": "rag/hybrid/citationAccuracy",
+      "ok": true,
+      "hard": false,
+      "detail": "0.959 vs baseline 0.959 (floor 0.909)"
+    },
+    {
+      "name": "rag/hybrid/answerCorrectness",
+      "ok": true,
+      "hard": false,
+      "detail": "0.959 vs baseline 0.959 (floor 0.909)"
+    },
+    {
+      "name": "rag/hybrid/faithfulness",
+      "ok": true,
+      "hard": false,
+      "detail": "1.000 vs baseline 1.000 (floor 0.980)"
+    },
+    {
+      "name": "rag/hybrid/falseRefusalRate",
+      "ok": true,
+      "hard": false,
+      "detail": "0.000 vs baseline 0.000 (ceiling 0.050)"
+    },
+    {
+      "name": "rag/hybrid/unsupportedClaimRate",
+      "ok": true,
+      "hard": false,
+      "detail": "0.000 vs baseline 0.000 (ceiling 0.020)"
+    },
+    {
+      "name": "rag/hybrid_rerank/recall1",
+      "ok": true,
+      "hard": false,
+      "detail": "0.689 vs baseline 0.689 (floor 0.639)"
+    },
+    {
+      "name": "rag/hybrid_rerank/recall3",
+      "ok": true,
+      "hard": false,
+      "detail": "0.724 vs baseline 0.724 (floor 0.674)"
+    },
+    {
+      "name": "rag/hybrid_rerank/mrr",
+      "ok": true,
+      "hard": false,
+      "detail": "0.724 vs baseline 0.724 (floor 0.674)"
+    },
+    {
+      "name": "rag/hybrid_rerank/ndcg5",
+      "ok": true,
+      "hard": false,
+      "detail": "0.724 vs baseline 0.724 (floor 0.674)"
+    },
+    {
+      "name": "rag/hybrid_rerank/citationAccuracy",
+      "ok": true,
+      "hard": false,
+      "detail": "0.724 vs baseline 0.724 (floor 0.674)"
+    },
+    {
+      "name": "rag/hybrid_rerank/answerCorrectness",
+      "ok": true,
+      "hard": false,
+      "detail": "0.724 vs baseline 0.724 (floor 0.674)"
+    },
+    {
+      "name": "rag/hybrid_rerank/faithfulness",
+      "ok": true,
+      "hard": false,
+      "detail": "0.724 vs baseline 0.724 (floor 0.704)"
+    },
+    {
+      "name": "rag/hybrid_rerank/falseRefusalRate",
+      "ok": true,
+      "hard": false,
+      "detail": "0.276 vs baseline 0.276 (ceiling 0.326)"
+    },
+    {
+      "name": "rag/hybrid_rerank/unsupportedClaimRate",
+      "ok": true,
+      "hard": false,
+      "detail": "0.276 vs baseline 0.276 (ceiling 0.296)"
+    },
+    {
+      "name": "rag/full/recall1",
+      "ok": true,
+      "hard": false,
+      "detail": "0.883 vs baseline 0.883 (floor 0.833)"
+    },
+    {
+      "name": "rag/full/recall3",
+      "ok": true,
+      "hard": false,
+      "detail": "0.990 vs baseline 0.990 (floor 0.940)"
+    },
+    {
+      "name": "rag/full/mrr",
+      "ok": true,
+      "hard": false,
+      "detail": "0.968 vs baseline 0.968 (floor 0.918)"
+    },
+    {
+      "name": "rag/full/ndcg5",
+      "ok": true,
+      "hard": false,
+      "detail": "0.974 vs baseline 0.974 (floor 0.924)"
+    },
+    {
+      "name": "rag/full/citationAccuracy",
+      "ok": true,
+      "hard": false,
+      "detail": "0.949 vs baseline 0.949 (floor 0.899)"
+    },
+    {
+      "name": "rag/full/answerCorrectness",
+      "ok": true,
+      "hard": false,
+      "detail": "0.969 vs baseline 0.969 (floor 0.919)"
+    },
+    {
+      "name": "rag/full/faithfulness",
+      "ok": true,
+      "hard": false,
+      "detail": "0.990 vs baseline 0.990 (floor 0.970)"
+    },
+    {
+      "name": "rag/full/falseRefusalRate",
+      "ok": true,
+      "hard": false,
+      "detail": "0.010 vs baseline 0.010 (ceiling 0.060)"
+    },
+    {
+      "name": "rag/full/unsupportedClaimRate",
+      "ok": true,
+      "hard": false,
+      "detail": "0.010 vs baseline 0.010 (ceiling 0.030)"
+    }
+  ],
+  "failed": 0,
+  "hardFailed": 0
+}
