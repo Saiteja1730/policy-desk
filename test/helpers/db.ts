@@ -48,10 +48,13 @@ export async function startDatabase(): Promise<TestDatabase> {
   const admin = new Client({ host: '127.0.0.1', port, user: 'postgres', password: 'postgres', database: 'securedesk' });
   try {
     // Tests run from the repository root (npm test / npm run test:*), so the shipping
-    // schema file is read from there rather than from a copy under dist/.
-    const schema = await readFile(join(process.cwd(), 'db', '002_securedesk.sql'), 'utf8');
+    // schema files are read from there rather than from a copy under dist/. They are applied
+    // in the same order as docker-compose's initdb mount, so the test database is built the
+    // way a fresh deployment is built.
+    const schemaFiles = ['002_securedesk.sql', '003_phase3.sql'];
+    const schemas = await Promise.all(schemaFiles.map(file => readFile(join(process.cwd(), 'db', file), 'utf8')));
     await admin.connect();
-    await admin.query(schema);
+    for (const schema of schemas) await admin.query(schema);
   } catch (error) {
     // A failed bootstrap must not leave a database server behind holding the test process.
     await admin.end().catch(() => undefined);

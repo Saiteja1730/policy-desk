@@ -40,7 +40,7 @@ export type TestServer = {
   close(): Promise<void>;
 };
 
-export async function startServer(database: TestDatabase, options: { search?: PolicySearch } = {}): Promise<TestServer> {
+export async function startServer(database: TestDatabase, options: { search?: PolicySearch; env?: Record<string, string> } = {}): Promise<TestServer> {
   const config = loadConfig({
     NODE_ENV: 'test',
     PORT: '0',
@@ -58,10 +58,18 @@ export async function startServer(database: TestDatabase, options: { search?: Po
     LOGIN_WINDOW_MINUTES: '15',
     API_RATE_LIMIT_PER_MINUTE: '120',
     QDRANT_URL: 'http://127.0.0.1:1',
+    ...options.env,
   });
   const pools = makePools(config.database);
-  const tools = await connectTools({ databaseReadUrl: config.database.read, assertionSecret: config.mcpAssertionSecret });
-  const app = createApp({ config, pools, search: options.search ?? fakeSearch, sections: fixtureSections, tools });
+  const tools = await connectTools({
+    databaseReadUrl: config.database.read,
+    databaseWriteUrl: config.database.write,
+    assertionSecret: config.mcpAssertionSecret,
+  });
+  const app = createApp({
+    config, pools, search: options.search ?? fakeSearch, sections: fixtureSections, tools,
+    actions: { pools, tools, confirmationSecret: config.mcpAssertionSecret },
+  });
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>(resolve => server.once('listening', resolve));
   const address = server.address() as AddressInfo;
