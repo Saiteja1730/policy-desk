@@ -24,6 +24,13 @@ const rawSchema = z.object({
   LOGIN_WINDOW_MINUTES: z.coerce.number().int().min(1).max(120).default(15),
   API_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(5).max(600).default(60),
   QDRANT_URL: z.string().trim().default('http://127.0.0.1:6333'),
+  REDIS_URL: z.string().trim().default('redis://127.0.0.1:6379'),
+  RETRIEVAL_CACHE_ENABLED: flag,
+  RETRIEVAL_CACHE_TTL_SECONDS: z.coerce.number().int().min(30).max(86_400).default(300),
+  INDEX_WORKER_ENABLED: flag,
+  INDEX_JOB_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(10).default(5),
+  POLICY_INDEX_COLLECTION: z.string().trim().default('helpdesk_policy_chunks'),
+  POLICY_MAX_UPLOAD_BYTES: z.coerce.number().int().min(10_000).max(20 * 1024 * 1024).default(5 * 1024 * 1024),
   OPENAI_API_KEY: z.string().trim().optional(),
   USE_OPENAI_GENERATION: flag,
   OPENAI_CHAT_MODEL: z.string().trim().default('gpt-4.1-mini'),
@@ -47,6 +54,8 @@ export type Config = {
   login: { maxAttempts: number; windowMinutes: number };
   apiRateLimitPerMinute: number;
   qdrantUrl: string;
+  redis: { url: string; cacheEnabled: boolean; cacheTtlSeconds: number };
+  indexing: { workerEnabled: boolean; maxAttempts: number; collection: string; maxUploadBytes: number };
   openai: { apiKey?: string; generation: boolean; chatModel: string; sttModel: string; ttsModel: string; ttsVoice: string };
   trustProxy: boolean;
   seedDemoAccounts: boolean;
@@ -109,6 +118,11 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     login: { maxAttempts: env.LOGIN_MAX_ATTEMPTS, windowMinutes: env.LOGIN_WINDOW_MINUTES },
     apiRateLimitPerMinute: env.API_RATE_LIMIT_PER_MINUTE,
     qdrantUrl: env.QDRANT_URL,
+    redis: { url: env.REDIS_URL, cacheEnabled: env.RETRIEVAL_CACHE_ENABLED, cacheTtlSeconds: env.RETRIEVAL_CACHE_TTL_SECONDS },
+    indexing: {
+      workerEnabled: env.INDEX_WORKER_ENABLED, maxAttempts: env.INDEX_JOB_MAX_ATTEMPTS,
+      collection: env.POLICY_INDEX_COLLECTION, maxUploadBytes: env.POLICY_MAX_UPLOAD_BYTES,
+    },
     openai: {
       apiKey: env.OPENAI_API_KEY || undefined,
       generation: env.USE_OPENAI_GENERATION,

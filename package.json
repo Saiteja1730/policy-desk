@@ -4,9 +4,9 @@
   "description": "SecureDesk AI: policy-grounded enterprise assistant with MCP tools, multi-user auth and row-level isolation",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/test/unit.test.js dist/test/auth.unit.test.js dist/test/rules.test.js dist/test/intent.test.js dist/test/retrieval.test.js dist/test/workflow.test.js",
-    "test:integration": "npm run build && node --test --test-concurrency=1 dist/test/db-isolation.test.js dist/test/mcp-isolation.test.js dist/test/auth.api.test.js dist/test/write-path.test.js dist/test/compose.test.js",
-    "test:all": "npm run test && node --test --test-concurrency=1 dist/test/db-isolation.test.js dist/test/mcp-isolation.test.js dist/test/auth.api.test.js dist/test/write-path.test.js dist/test/compose.test.js",
+    "test": "npm run build && node --test dist/test/unit.test.js dist/test/auth.unit.test.js dist/test/rules.test.js dist/test/intent.test.js dist/test/retrieval.test.js dist/test/workflow.test.js dist/test/indexing.test.js",
+    "test:integration": "npm run build && node --test --test-concurrency=1 dist/test/db-isolation.test.js dist/test/mcp-isolation.test.js dist/test/auth.api.test.js dist/test/write-path.test.js dist/test/compose.test.js dist/test/indexing.api.test.js",
+    "test:all": "npm run test && node --test --test-concurrency=1 dist/test/db-isolation.test.js dist/test/mcp-isolation.test.js dist/test/auth.api.test.js dist/test/write-path.test.js dist/test/compose.test.js dist/test/indexing.api.test.js",
     "seed": "npm run build && node dist/src/seed.js",
     "fetch-model": "node dist/src/fetch-model.js",
     "start": "node --env-file-if-exists=.env dist/src/server.js",
@@ -31,6 +31,7 @@
     "@modelcontextprotocol/sdk": "1.32.3",
     "express": "5.3.0",
     "multer": "2.5.0",
+    "pdfjs-dist": "^5.7.284",
     "pg": "8.23.1",
     "zod": "4.6.7"
   },
@@ -40,6 +41,7 @@
     "@types/node": "22.20.8",
     "@types/pg": "8.23.1",
     "embedded-postgres": "^19.0.0-beta.20",
+    "pdf-lib": "^1.17.1",
     "playwright": "1.66.1",
     "typescript": "7.1.2"
   }

@@ -25,6 +25,9 @@ import { normalize, redact } from './guardrails.js';
 import { ActionError, confirmAction, getAction, prepareAction, type ActionDeps, type ActionPreview } from './actions/service.js';
 import { answerRuleQuestion } from './rules/answers.js';
 import { toolByName } from './mcp/catalogue.js';
+import { createPolicyRouter } from './policy/routes.js';
+import type { PolicyAdminService } from './policy/service.js';
+import type { IndexQueue } from './indexing/queue.js';
 import type { PendingAction, Reply, Section } from './types.js';
 import type { Voice } from './voice.js';
 
@@ -50,6 +53,9 @@ export type AppDeps = {
   intent?: IntentClassifier;
   /** Confirmed write path: prepared actions and the secret their tokens are signed with. */
   actions: ActionDeps;
+  /** Phase 6: policy administration, present only when the indexing pipeline is configured. */
+  policies?: PolicyAdminService;
+  indexQueue?: IndexQueue;
 };
 
 const escapeHtml = (value: string): string =>
@@ -388,6 +394,22 @@ export function createApp(deps: AppDeps): express.Express {
        FROM auth.v_audit ORDER BY ts DESC LIMIT $1`, [limit]);
     res.json({ events: rows.rows });
   });
+
+  // ---- policy administration (Phase 6) ------------------------------------
+  // Uploading a document never changes what the assistant answers; activation does. The
+  // router only admits administrators, the service decides which categories each may manage.
+  if (deps.policies && deps.indexQueue) {
+    app.use('/api/admin/policies', createPolicyRouter({
+      service: deps.policies,
+      queue: deps.indexQueue,
+      config,
+      rbac,
+      requireAuth,
+      requireCsrf,
+      rateLimit: rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'),
+      audit,
+    }));
+  }
 
   // ---- chat and voice -----------------------------------------------------
   const input = z.object({ question: z.string().max(500).transform(normalize).pipe(z.string().min(1)) }).strict();

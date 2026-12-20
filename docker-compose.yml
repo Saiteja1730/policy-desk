@@ -23,6 +23,15 @@ services:
       LOGIN_WINDOW_MINUTES: ${LOGIN_WINDOW_MINUTES:-15}
       API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-60}
       QDRANT_URL: http://qdrant:6333
+      # Redis carries the indexing queue and the retrieval cache. The job records themselves
+      # live in PostgreSQL, so a Redis restart costs a delay, not a job.
+      REDIS_URL: redis://redis:6379
+      RETRIEVAL_CACHE_ENABLED: ${RETRIEVAL_CACHE_ENABLED:-true}
+      RETRIEVAL_CACHE_TTL_SECONDS: ${RETRIEVAL_CACHE_TTL_SECONDS:-300}
+      INDEX_WORKER_ENABLED: ${INDEX_WORKER_ENABLED:-true}
+      INDEX_JOB_MAX_ATTEMPTS: ${INDEX_JOB_MAX_ATTEMPTS:-5}
+      POLICY_INDEX_COLLECTION: ${POLICY_INDEX_COLLECTION:-helpdesk_policy_chunks}
+      POLICY_MAX_UPLOAD_BYTES: ${POLICY_MAX_UPLOAD_BYTES:-5242880}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       USE_OPENAI_GENERATION: ${USE_OPENAI_GENERATION:-false}
       OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4.1-mini}
@@ -38,6 +47,8 @@ services:
         condition: service_healthy
       qdrant:
         condition: service_started
+      redis:
+        condition: service_healthy
     restart: on-failure:3
   postgres:
     image: postgres:17.12-bookworm
@@ -57,7 +68,18 @@ services:
       # Phase 3 additions (confirmed writes, idempotency, business rules).
       - ./db/002_securedesk.sql:/docker-entrypoint-initdb.d/01-002_securedesk.sql:ro
       - ./db/003_phase3.sql:/docker-entrypoint-initdb.d/02-003_phase3.sql:ro
+      - ./db/004_phase6.sql:/docker-entrypoint-initdb.d/03-004_phase6.sql:ro
       - postgres_data:/var/lib/postgresql/data
+  redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory-policy', 'allkeys-lru']
+    ports:
+      - '127.0.0.1:6380:6379'
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 20
   qdrant:
     image: qdrant/qdrant:v1.20.4
     ports:
