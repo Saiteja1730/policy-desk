@@ -89,3 +89,22 @@ For the form, prepare the public GitHub repo URL, the Loom URL, and your own ans
 The main engineering trade-off is making a single interface feel helpful without giving the language model an open-ended database capability. The graph separates the policy path from employee lookup. The tool accepts only a fixed demo ID, and database permissions enforce the row restriction a second time. An easy test to walk through in an interview is the contrast between `E102` and `E205` at both the HTTP and MCP boundaries.
 
 With more time: replace the fixed principal with SSO and per-employee row-level authorization; compare a larger embedding model and a hybrid lexical-plus-semantic ranker on a held-out set of paraphrases, and widen the topic allowlist with the results; add policy versioning and tests for ambiguous questions, broader PII patterns, and recorded speech across different accents. Test latency and citation precision before making claims about either.
+
+## Account provisioning: why there is no sign-up form
+
+SecureDesk has no public registration, and that is a decision rather than an omission. An
+internal HR/IT helpdesk is not a product people sign themselves up to: the set of people who
+may ask it questions is the set of people on the payroll, and every account carries a role
+that unlocks records. A self-service form would let anyone who reaches the page create an
+employee identity and then ask about that employee's leave, payroll or tickets.
+
+So accounts are provisioned, not registered:
+
+- Locally, `npm run seed` writes the fictional demo accounts (the passwords are in this
+  README because every record here is fictional).
+- In a real deployment, accounts come from the company's identity provider or from an HR
+  administrator screen, and the role is set by whoever provisions the person.
+
+Registration could be added later behind an administrator approval step, which is the only
+shape of it that keeps the property this design depends on: identity is assigned by the
+organisation, never claimed by the caller.
