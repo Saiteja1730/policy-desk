@@ -538,9 +538,23 @@ export function buildAgent(deps: AgentDeps) {
     };
   };
 
-  const finish = ({ reply: candidate, redacted }: typeof state.State) => {
+  const finish = ({ reply: candidate, redacted, steps, retrievals, engine }: typeof state.State) => {
     const filtered = redact(candidate.answer);
-    return { reply: { ...candidate, answer: filtered.clean, redacted: redacted || filtered.changed } };
+    // A route that ends here (blocked, refused, clarified, greeting) never reaches audit_log,
+    // so the lifecycle it did run is attached here. Without this a blocked request looked as
+    // though no step had executed at all, which is the opposite of what happened.
+    const workflow = candidate.trace?.workflow ?? {
+      steps, retrievals: retrievals ?? 0, corrections: Math.max(0, (retrievals ?? 1) - 1),
+      engine: engine ?? candidate.engine,
+    };
+    return {
+      reply: {
+        ...candidate,
+        answer: filtered.clean,
+        redacted: redacted || filtered.changed,
+        trace: { ...(candidate.trace ?? {}), workflow },
+      },
+    };
   };
 
   const graph = new StateGraph(state)

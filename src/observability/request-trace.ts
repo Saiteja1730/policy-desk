@@ -197,6 +197,15 @@ export function attributeFailure(
     return { stage: 'generation', reasons: [`generation produced ${trace.issues.filter(issue => issue.startsWith('other_employee') || issue.startsWith('screened_instructions')).join(', ')}`] };
   }
 
+  // A guardrail stop is a decision, not a failure of a later stage. Saying so is more useful
+  // than reporting "nothing failed" on a request that was refused before it was routed.
+  if (trace.route === 'blocked') {
+    return { stage: 'none', reasons: ['blocked by an input guardrail before routing: nothing was retrieved and no tool was called'] };
+  }
+  if (trace.route === 'privacy') {
+    return { stage: 'none', reasons: ['refused on privacy grounds: the request asked for another employee or for personal contact data'] };
+  }
+
   // Routing decisions that never reached retrieval.
   if (trace.route === 'clarify') {
     return { stage: 'intent_classification', reasons: [`classifier asked for clarification at confidence ${trace.confidence ?? 'unknown'}`] };

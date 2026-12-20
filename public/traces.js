@@ -53,9 +53,12 @@ function renderDetail(trace, spans) {
 
   const attribution = clear($('#detail-attribution'));
   const stage = trace.attribution || 'none';
-  attribution.append(el('div', { class: `notice ${stage === 'none' ? 'ok' : 'warn'}` },
-    el('strong', { text: `${STAGE_LABEL[stage] || stage}. ` }),
-    STAGE_HELP[stage] || ''));
+  // For a refused request the attribution is 'none' because no later stage failed; the reason
+  // is what actually happened, so it leads and the generic sentence does not contradict it.
+  const refusal = ['blocked', 'privacy', 'out_of_scope', 'clarify', 'escalate'].includes(trace.route);
+  attribution.append(el('div', { class: `notice ${stage === 'none' ? (refusal ? 'warn' : 'ok') : 'warn'}` },
+    el('strong', { text: refusal ? `${STAGE_LABEL[stage] || stage}: stopped before an answer. ` : `${STAGE_LABEL[stage] || stage}. ` }),
+    refusal ? '' : (STAGE_HELP[stage] || '')));
   if (trace.attributionReasons?.length) {
     attribution.append(el('ul', { class: 'stack tiny' }, ...trace.attributionReasons.map(reason => el('li', { text: reason }))));
   }
@@ -124,7 +127,9 @@ async function loadList() {
       { render: row => el('span', { class: 'tiny', text: row.retrieval ? row.retrieval.method : '—' }) },
       { num: true, render: row => String(row.retrieval?.documents?.length ?? 0) },
       { num: true, render: row => ms(row.latencyMs) },
-      { render: row => el('span', { class: `tag ${row.attribution === 'none' ? 'ok' : 'warn'}`, text: STAGE_LABEL[row.attribution] || row.attribution }) },
+      { render: row => (['blocked', 'privacy', 'out_of_scope', 'clarify', 'escalate'].includes(row.route)
+        ? el('span', { class: 'tag warn', text: 'guardrail / routing' })
+        : el('span', { class: `tag ${row.attribution === 'none' ? 'ok' : 'warn'}`, text: STAGE_LABEL[row.attribution] || row.attribution })) },
       { render: row => el('button', { class: 'secondary small', type: 'button', text: 'Open', onclick: () => void loadDetail(row.requestId) }) },
     ], 'No traces yet. Ask the assistant a question, then refresh.');
   } catch (error) {

@@ -1,41 +1,41 @@
 {
-  "at": "2026-12-20T08:34:26.733Z",
+  "at": "2026-12-20T08:41:59.811Z",
   "failures": 0,
   "results": [
     {
       "name": "qdrant and redis are up",
       "ok": true,
-      "ms": 529
+      "ms": 27
     },
     {
       "name": "the application boots and reports readiness",
       "ok": true,
-      "ms": 3090
+      "ms": 3077
     },
     {
       "name": "the corpus is imported, indexed and active",
       "ok": true,
-      "ms": 11
+      "ms": 28
     },
     {
       "name": "sign in as an employee",
       "ok": true,
-      "ms": 610
+      "ms": 534
     },
     {
       "name": "the assistant answers with a citation",
       "ok": true,
-      "ms": 576
+      "ms": 563
     },
     {
       "name": "a blocked request explains itself",
       "ok": true,
-      "ms": 257
+      "ms": 278
     },
     {
       "name": "the employee dashboard renders real records",
       "ok": true,
-      "ms": 493
+      "ms": 381
     },
     {
       "name": "an employee cannot open the trace viewer",
@@ -45,17 +45,17 @@
     {
       "name": "an employee cannot open the admin pages",
       "ok": true,
-      "ms": 149
+      "ms": 151
     },
     {
       "name": "sign in as an HR administrator and read the evaluation dashboard",
       "ok": true,
-      "ms": 851
+      "ms": 889
     },
     {
       "name": "the policy administration page shows the corpus",
       "ok": true,
-      "ms": 1572
+      "ms": 1567
     },
     {
       "name": "the trace viewer shows the request that was just made",
@@ -65,22 +65,22 @@
     {
       "name": "the security dashboard reads the audit trail",
       "ok": true,
-      "ms": 412
+      "ms": 360
     },
     {
       "name": "no page raised a script error",
       "ok": true,
-      "ms": 1
+      "ms": 0
     },
     {
       "name": "mobile layout has no horizontal overflow",
       "ok": true,
-      "ms": 246
+      "ms": 218
     },
     {
       "name": "SIGTERM drains and exits cleanly",
       "ok": true,
-      "ms": 49
+      "ms": 51
     }
   ]
 }
