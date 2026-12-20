@@ -15,8 +15,8 @@
 --     comparison is never true.
 --
 -- Passwords in this file are LOCAL DEVELOPMENT values, identical to the ones
--- docker-compose.yml passes to the app. `npm run db:passwords` replaces them from the
--- environment; nothing here is a production credential.
+-- docker-compose.yml passes to the app. Change them in .env before using this anywhere but a
+-- laptop; nothing here is a production credential.
 
 
 DO $roles$
