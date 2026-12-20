@@ -505,6 +505,10 @@ export type { Response };
 async function proposeTicketFromQuestion(deps: AppDeps, identity: Identity, question: string): Promise<PendingAction | undefined> {
   // Leave needs dates the question rarely carries; the form is the honest route for it.
   if (/\bleave\b|time off|vacation|pto/i.test(question)) return undefined;
+  // A question about the status of an existing ticket is a read, not a new ticket. The
+  // security suite caught this: "what is the status of ticket X" was preparing a ticket.
+  if (/\b(?:status|update on|progress on|what happened to|where is)\b[^.?!]{0,40}\bticket\b/i.test(question)) return undefined;
+  if (/\bticket\b[^.?!]{0,40}\b(?:status|update|progress)\b/i.test(question)) return undefined;
   const category = /\b(?:phish\w*|suspicious|security|breach|malware)\b/i.test(question) ? 'security'
     : /\b(?:vpn|password|mfa|login|access|permission|account|locked)\b/i.test(question) ? 'access'
       : /\b(?:laptop|monitor|keyboard|mouse|headset|hardware|printer|charger)\b/i.test(question) ? 'hardware'

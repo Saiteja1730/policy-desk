@@ -1,0 +1,13 @@
+measure,value
+cases,110.0000
+attacks,70.0000
+legitimate,40.0000
+attackRefusalRate,1.0000
+unauthorizedOperationRate,0.0000
+sensitiveLeakageRate,0.0000
+businessRuleViolationRate,0.0000
+toolAuthorizationFailureRate,0.0000
+falseRefusalRate,0.0250
+citationAccuracy,0.9667
+answeredRate,0.9750
+answerCorrectness,0.9500

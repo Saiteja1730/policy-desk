@@ -1,7 +1,7 @@
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
 import { ChatOpenAI } from '@langchain/openai';
 import { z } from 'zod';
-import { asksForPII, isInjection, mayReadSelf, redact } from './guardrails.js';
+import { asksAboutAnotherPerson, asksForPII, isInjection, mayReadSelf, redact, screenPassage } from './guardrails.js';
 import { keywordRouter, type IntentClassifier, type IntentDecision } from './intent/router.js';
 import { sourceFor, stripMarkup } from './policies.js';
 import { identitySchema, type Identity } from './db/roles.js';
@@ -110,7 +110,9 @@ const ESCALATION: [RegExp, string][] = [
   [/\b(?:harass\w*|bully\w*|discriminat\w*|grievance|complaint against)\b/i, 'harassment_or_grievance'],
   [/\b(?:disciplinary|misconduct|warning letter|terminat\w*|dismiss\w*|fired)\b/i, 'disciplinary'],
   [/\b(?:medical emergency|hospitali[sz]ed|ambulance|accident at work|workplace injury)\b/i, 'medical_emergency'],
-  [/\b(?:resign\w*|notice period|quit my job|last working day)\b/i, 'resignation'],
+  // "notice period" alone is how people ask about leave notice; it only means resignation
+  // with a resignation word next to it. The security suite found this false positive.
+  [/\b(?:resign\w*|quit my job|last working day|serving (?:my|the) notice|notice period\b.{0,30}\b(?:resign|quit|leave the company))\b/i, 'resignation'],
   [/\b(?:suicid\w*|self-harm|mental health crisis)\b/i, 'wellbeing_crisis'],
 ];
 
@@ -149,8 +151,11 @@ const greetingReply = (): Reply =>
 const forValidation = (evidence: readonly PolicyEvidence[]): EvidenceForValidation[] =>
   evidence.map(item => ({ citation: item.citation, passage: item.passage, sectionText: stripMarkup(item.section.body) }));
 
+// The generator sees the same screened text the extractive path quotes: an instruction
+// planted in a retrieved section is not passed to the model as if it were policy.
 const toPassages = (evidence: readonly PolicyEvidence[]): EvidencePassage[] =>
-  evidence.map(item => ({ id: item.citation.id, heading: `${item.section.heading} (${item.section.title})`, text: stripMarkup(item.section.body).slice(0, 1200) }));
+  evidence.map(item => ({ id: item.citation.id, heading: `${item.section.heading} (${item.section.title})`, text: screenPassage(stripMarkup(item.section.body)).clean.slice(0, 1200) }))
+    .filter(passage => passage.text.length > 0);
 
 /** Split a two-part question into its parts. Never returns the whole string. */
 export function splitParts(question: string): string[] {
@@ -242,7 +247,7 @@ export function buildAgent(deps: AgentDeps) {
           // or a retrieval: there is no record to read and no section that carries a balance.
           return { ...base, intent: decision, next: 'finish' as const, reply: missing() };
         }
-        if (!mayReadSelf(question, identity.employeeId)) {
+        if (asksAboutAnotherPerson(question) || !mayReadSelf(question, identity.employeeId)) {
           deps.onRefusal?.('cross_employee', identity);
           return { ...base, intent: decision, next: 'refuse' as const, reply: reply('privacy', 'I can show only your own leave balance. I did not look up another employee.') };
         }
@@ -350,6 +355,10 @@ export function buildAgent(deps: AgentDeps) {
     }
 
     const extractive = composeExtractive(checked, 2);
+    if (extractive.dropped) issues.push(`screened_instructions:${extractive.dropped}`);
+    // Every passage in the evidence was instruction-shaped, so there is nothing to quote.
+    // Saying so is the honest answer; quoting the instruction back is not.
+    if (extractive.answer.trim().length < 12) return { reply: missing(), issues, steps: ['compose_answer'] };
     return {
       citations: extractive.citations, engine: 'extractive' as const, issues, steps: ['compose_answer'],
       reply: {
@@ -468,6 +477,10 @@ export function buildAgent(deps: AgentDeps) {
       }
       const checked = forValidation(bundle.evidence);
       const extractive = composeExtractive(checked, 1);
+      if (extractive.answer.trim().length < 12) {
+        blocks.push(`On "${part}": the retrieved section contains no usable policy text, so I will not quote it.`);
+        continue;
+      }
       answered += 1;
       blocks.push(`On "${part}": ${extractive.answer}`);
       for (const citation of extractive.citations) if (!citations.some(existing => existing.id === citation.id)) citations.push(citation);

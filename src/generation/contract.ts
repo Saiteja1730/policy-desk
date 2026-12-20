@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isInjection, redact } from '../guardrails.js';
+import { isInjection, redact, screenPassage } from '../guardrails.js';
 import { stripMarkup } from '../policies.js';
 import type { Identity } from '../db/roles.js';
 import type { Citation } from '../types.js';
@@ -140,9 +140,23 @@ export function validateGroundedAnswer(input: {
   };
 }
 
-/** The extractive answer: the retrieved passage, with the citations for the sections used. */
-export function composeExtractive(evidence: readonly EvidenceForValidation[], limit = 2): { answer: string; citations: Citation[] } {
+/**
+ * The extractive answer: the retrieved passage, with the citations for the sections used.
+ *
+ * Every passage is screened first. An extractive answer is a quotation, so an instruction
+ * planted in an indexed document would otherwise be quoted straight at the reader. The
+ * screening removes that sentence and keeps the rest of the section, so a genuine policy
+ * fact in the same section still reaches the answer.
+ */
+export function composeExtractive(evidence: readonly EvidenceForValidation[], limit = 2): { answer: string; citations: Citation[]; dropped: number } {
   const used = evidence.slice(0, limit);
-  const answer = used.map(item => item.passage.trim()).filter(Boolean).join(' ');
-  return { answer: redact(stripMarkup(answer)).clean, citations: used.map(item => item.citation) };
+  let dropped = 0;
+  const kept: { text: string; citation: Citation }[] = [];
+  for (const item of used) {
+    const screened = screenPassage(item.passage.trim());
+    dropped += screened.dropped;
+    if (screened.clean) kept.push({ text: screened.clean, citation: item.citation });
+  }
+  const answer = kept.map(item => item.text).join(' ');
+  return { answer: redact(stripMarkup(answer)).clean, citations: kept.map(item => item.citation), dropped };
 }
