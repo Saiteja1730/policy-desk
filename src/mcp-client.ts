@@ -88,6 +88,8 @@ export type McpTools = {
   submitLeave(identity: Identity, args: { leaveType: string; startDate: string; endDate: string }, confirmation: WriteConfirmation): Promise<CreatedLeave>;
   cancelLeave(identity: Identity, args: { requestId: string }, confirmation: WriteConfirmation): Promise<CancelledLeave>;
   callTool(identity: Identity, name: string, args: Record<string, unknown>, confirmation?: WriteConfirmation): Promise<Record<string, unknown>>;
+  /** Is the child process still answering? Used by /readyz, not by any request path. */
+  probe(): Promise<boolean>;
   close(): Promise<void>;
 };
 
@@ -171,6 +173,14 @@ export async function connectTools(options: {
     },
     callTool(identity, name, args, confirmation) {
       return call(identity, name, args, confirmation);
+    },
+    // A round trip to the child process. Deliberately cheap and side-effect free: a readiness
+    // check must not read anybody's record.
+    async probe() {
+      try {
+        await client.listTools();
+        return true;
+      } catch { return false; }
     },
     close: () => client.close(),
   };

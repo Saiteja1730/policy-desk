@@ -51,7 +51,7 @@ export async function startDatabase(): Promise<TestDatabase> {
     // schema files are read from there rather than from a copy under dist/. They are applied
     // in the same order as docker-compose's initdb mount, so the test database is built the
     // way a fresh deployment is built.
-    const schemaFiles = ['002_securedesk.sql', '003_phase3.sql', '004_phase6.sql'];
+    const schemaFiles = ['002_securedesk.sql', '003_phase3.sql', '004_phase6.sql', '005_phase8.sql'];
     const schemas = await Promise.all(schemaFiles.map(file => readFile(join(process.cwd(), 'db', file), 'utf8')));
     await admin.connect();
     for (const schema of schemas) await admin.query(schema);

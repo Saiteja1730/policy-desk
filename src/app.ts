@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import express, { type ErrorRequestHandler, type Request, type RequestHandler, type Response } from 'express';
+import express, { Router, type ErrorRequestHandler, type Request, type RequestHandler, type Response } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
 import type { Config } from './config.js';
@@ -30,6 +30,11 @@ import type { PolicyAdminService } from './policy/service.js';
 import type { IndexQueue } from './indexing/queue.js';
 import type { PendingAction, Reply, Section } from './types.js';
 import type { Voice } from './voice.js';
+import { createTelemetry, type Telemetry } from './observability/telemetry.js';
+import { buildRequestTrace } from './observability/request-trace.js';
+import { requestTimeout } from './http/timeout.js';
+import { apiErrorHandler } from './http/errors.js';
+import { createInsightsRouter, type WorkflowStatus } from './api/insights.js';
 
 // A placeholder hash with the current parameters, verified against a random password that
 // is thrown away. Unknown usernames still pay the full scrypt cost, so response timing does
@@ -56,6 +61,20 @@ export type AppDeps = {
   /** Phase 6: policy administration, present only when the indexing pipeline is configured. */
   policies?: PolicyAdminService;
   indexQueue?: IndexQueue;
+  /**
+   * Phase 8. All four are optional so a test can supply a tracer, a metric registry and a
+   * trace store of its own; when they are absent the app builds an in-memory set, which
+   * keeps tracing on everywhere without making it a dependency of every test.
+   */
+  telemetry?: Telemetry;
+  /** Dependency detail for /readyz, supplied by the bootstrap that owns those connections. */
+  readiness?: () => Promise<{ ready: boolean; checks: Record<string, string> }>;
+  /** What the admin workflow screen shows. Absent in a harness that has no indexer. */
+  workflowStatus?: () => Promise<WorkflowStatus>;
+  flushCache?: (identity: Identity) => Promise<number>;
+  reindex?: (identity: Identity) => Promise<{ queued: number; alreadyQueued: number }>;
+  version?: string;
+  evalDir?: string;
 };
 
 const escapeHtml = (value: string): string =>
@@ -63,6 +82,14 @@ const escapeHtml = (value: string): string =>
 
 export function createApp(deps: AppDeps): express.Express {
   const { config, pools, tools } = deps;
+  // Created here, not imported as a singleton: the app owns its observability, and a test
+  // owns the app. `tracePool` is the auth pool (INSERT) and `traceReadPool` the audit pool
+  // (SELECT), which is the same split the grants make.
+  const telemetry = deps.telemetry ?? createTelemetry({ config, tracePool: pools.auth, traceReadPool: pools.audit });
+  const api = Router();
+  // The outer deadline for every API request. It is registered first so it covers every
+  // route below it, including the ones that wait on three dependencies.
+  api.use(requestTimeout(config.requestTimeoutMs));
   const app = express();
   app.disable('x-powered-by');
   if (config.trustProxy) app.set('trust proxy', 'loopback');
@@ -72,6 +99,9 @@ export function createApp(deps: AppDeps): express.Express {
   app.use(sameOriginOnly());
   // Identity is attached here and nowhere else: one verified session, one principal.
   app.use(authenticate(pools.auth, config));
+  // Every request gets a root span, a latency observation and a status counter, and the
+  // span is closed on `finish` so a slow dependency shows up in its duration.
+  app.use(telemetry.middleware());
 
   const audit = (req: Request, entry: { event: string; outcome: AuditOutcome; subjectEmployeeId?: string | null; detail?: Record<string, string | number | boolean | null> }) =>
     recordAudit(pools.auth, {
@@ -87,10 +117,10 @@ export function createApp(deps: AppDeps): express.Express {
     });
 
   const rbac = (...roles: Role[]): RequestHandler => (req, res, next) => {
-    if (!req.auth) { res.status(401).json({ error: 'Sign in to continue.' }); return; }
+    if (!req.auth) { res.status(401).json({ error: 'Sign in to continue.', code: 'unauthenticated', requestId: req.requestId }); return; }
     if (!roles.includes(req.auth.identity.role)) {
       void audit(req, { event: 'rbac_denied', outcome: 'denied', detail: { route: req.path, required: roles.join(','), actual: req.auth.identity.role } });
-      res.status(403).json({ error: 'Your role does not allow this action.' });
+      res.status(403).json({ error: 'Your role does not allow this action.', code: 'forbidden', requestId: req.requestId });
       return;
     }
     next();
@@ -126,14 +156,25 @@ export function createApp(deps: AppDeps): express.Express {
     },
   });
 
-  // ---- health -------------------------------------------------------------
-  app.get('/healthz', (_req, res) => { res.json({ status: 'ok' }); });
-  app.get('/readyz', async (_req, res) => {
-    try {
-      await pools.read.query('SELECT 1');
-      res.json({ status: 'ready' });
-    } catch { res.status(503).json({ status: 'degraded' }); }
+  // ---- health, readiness and metrics --------------------------------------
+  // Liveness answers "is the process alive" and must not depend on anything else, or an
+  // orchestrator will restart a healthy process because a dependency is down. Readiness
+  // answers "can it serve", names the dependency that is not ready, and is the one an
+  // orchestrator should use to take an instance out of rotation.
+  app.get('/healthz', (_req, res) => {
+    res.json({ status: 'ok', uptimeSeconds: Math.round(process.uptime()), version: deps.version ?? 'unknown' });
   });
+  app.get('/readyz', async (_req, res) => {
+    const checks: Record<string, string> = {};
+    try { await pools.read.query('SELECT 1'); checks.database = 'ok'; } catch { checks.database = 'unavailable'; }
+    if (deps.readiness) {
+      try { Object.assign(checks, (await deps.readiness()).checks); }
+      catch { checks.dependencies = 'unavailable'; }
+    }
+    const ready = !Object.values(checks).some(value => value !== 'ok' && value !== 'off');
+    res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'degraded', checks, inFlight: telemetry.inFlight() });
+  });
+  app.get('/metrics', telemetry.metricsHandler(config));
 
   // ---- authentication -----------------------------------------------------
   const loginInput = z.object({
@@ -141,7 +182,7 @@ export function createApp(deps: AppDeps): express.Express {
     password: z.string().min(1).max(200),
   }).strict();
 
-  app.post('/api/auth/login', express.json({ limit: '2kb' }), rateLimit(loginIpLimiter, req => requestIp(req) ?? 'unknown'), async (req, res) => {
+  api.post('/auth/login', express.json({ limit: '2kb' }), rateLimit(loginIpLimiter, req => requestIp(req) ?? 'unknown'), async (req, res) => {
     const parsed = loginInput.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: 'Enter your username and password.' }); return; }
     const { username, password } = parsed.data;
@@ -228,7 +269,7 @@ export function createApp(deps: AppDeps): express.Express {
     res.json({ employee: { employeeId: row.employee_id, fullName: who.full_name, role: who.role }, csrfToken: session.csrfToken, expiresAt: session.expiresAt.toISOString() });
   });
 
-  app.get('/api/auth/session', requireAuth(), (req, res) => {
+  api.get('/auth/session', requireAuth(), (req, res) => {
     const { identity, session } = req.auth!;
     res.json({
       employee: { employeeId: identity.employeeId, fullName: session.full_name, role: identity.role },
@@ -236,7 +277,7 @@ export function createApp(deps: AppDeps): express.Express {
     });
   });
 
-  app.post('/api/auth/logout', requireAuth(), requireCsrf(), async (req, res) => {
+  api.post('/auth/logout', requireAuth(), requireCsrf(), async (req, res) => {
     const { identity } = req.auth!;
     await revokeSession(pools.auth, identity.sessionId, 'logout');
     for (const cookie of sessionClearCookies(config.cookieSecure)) res.append('Set-Cookie', cookie);
@@ -245,7 +286,7 @@ export function createApp(deps: AppDeps): express.Express {
   });
 
   // ---- employee self-service (through MCP) --------------------------------
-  app.get('/api/me', requireAuth(), async (req, res) => {
+  api.get('/me', requireAuth(), async (req, res) => {
     try {
       const profile = await tools.profile(req.auth!.identity);
       await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_my_employee_profile' } });
@@ -253,7 +294,7 @@ export function createApp(deps: AppDeps): express.Express {
     } catch { res.status(503).json({ error: 'Your profile is temporarily unavailable.' }); }
   });
 
-  app.get('/api/me/leave', requireAuth(), async (req, res) => {
+  api.get('/me/leave', requireAuth(), async (req, res) => {
     try {
       const balance = await tools.leaveBalance(req.auth!.identity);
       await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_my_leave_balance' } });
@@ -264,7 +305,7 @@ export function createApp(deps: AppDeps): express.Express {
     }
   });
 
-  app.get('/api/me/tickets', requireAuth(), async (req, res) => {
+  api.get('/me/tickets', requireAuth(), async (req, res) => {
     try {
       const tickets = await tools.tickets(req.auth!.identity);
       await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_my_it_tickets', rows: tickets.length } });
@@ -272,7 +313,7 @@ export function createApp(deps: AppDeps): express.Express {
     } catch { res.status(503).json({ error: 'Your tickets are temporarily unavailable.' }); }
   });
 
-  app.get('/api/holidays', requireAuth(), async (req, res) => {
+  api.get('/holidays', requireAuth(), async (req, res) => {
     try {
       const holidays = await tools.holidays(req.auth!.identity);
       await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_company_holidays', rows: holidays.length } });
@@ -281,7 +322,7 @@ export function createApp(deps: AppDeps): express.Express {
     catch { res.status(503).json({ error: 'The holiday calendar is temporarily unavailable.' }); }
   });
 
-  app.get('/api/me/leave/history', requireAuth(), async (req, res) => {
+  api.get('/me/leave/history', requireAuth(), async (req, res) => {
     try {
       const requests = await tools.leaveHistory(req.auth!.identity);
       await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_my_leave_history', rows: requests.length } });
@@ -289,7 +330,7 @@ export function createApp(deps: AppDeps): express.Express {
     } catch { res.status(503).json({ error: 'Your leave history is temporarily unavailable.' }); }
   });
 
-  app.get('/api/me/payslips', requireAuth(), async (req, res) => {
+  api.get('/me/payslips', requireAuth(), async (req, res) => {
     try {
       const payslips = await tools.payslips(req.auth!.identity);
       await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_my_payslip_summary', rows: payslips.length } });
@@ -297,7 +338,7 @@ export function createApp(deps: AppDeps): express.Express {
     } catch { res.status(503).json({ error: 'Your payslip summary is temporarily unavailable.' }); }
   });
 
-  app.get('/api/me/tickets/:id', requireAuth(), async (req, res) => {
+  api.get('/me/tickets/:id', requireAuth(), async (req, res) => {
     const id = z.uuid().safeParse(req.params.id);
     if (!id.success) { res.status(400).json({ error: 'That ticket id is not valid.' }); return; }
     try {
@@ -330,7 +371,7 @@ export function createApp(deps: AppDeps): express.Express {
     res.status(503).json({ error: 'That action could not be completed right now.', code: 'unavailable' });
   };
 
-  app.post('/api/actions', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), express.json({ limit: '8kb' }), async (req, res) => {
+  api.post('/actions', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), express.json({ limit: '8kb' }), async (req, res) => {
     const parsed = actionInput.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: 'Send a tool name and its arguments.', code: 'invalid_input' }); return; }
     try {
@@ -340,7 +381,7 @@ export function createApp(deps: AppDeps): express.Express {
     } catch (error) { actionFailure(req, res, error, 'action_prepared'); }
   });
 
-  app.get('/api/actions/:id', requireAuth(), async (req, res) => {
+  api.get('/actions/:id', requireAuth(), async (req, res) => {
     const id = z.uuid().safeParse(req.params.id);
     if (!id.success) { res.status(400).json({ error: 'That action id is not valid.' }); return; }
     const action = await getAction(deps.actions, req.auth!.identity, id.data);
@@ -348,7 +389,7 @@ export function createApp(deps: AppDeps): express.Express {
     res.json({ action });
   });
 
-  app.post('/api/actions/:id/confirm', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), express.json({ limit: '2kb' }), async (req, res) => {
+  api.post('/actions/:id/confirm', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), express.json({ limit: '2kb' }), async (req, res) => {
     const id = z.uuid().safeParse(req.params.id);
     const body = z.object({ digest: z.string().regex(/^[0-9a-f]{64}$/) }).strict().safeParse(req.body);
     if (!id.success || !body.success) {
@@ -365,27 +406,27 @@ export function createApp(deps: AppDeps): express.Express {
   });
 
   // ---- administration, each role gets exactly one door -------------------
-  app.get('/api/admin/employees', requireAuth(), rbac('hr_admin'), async (req, res) => {
+  api.get('/admin/employees', requireAuth(), rbac('hr_admin'), async (req, res) => {
     const rows = await withIdentity(pools.read, req.auth!.identity, client =>
       client.query<{ employee_id: string; full_name: string; job_title: string; department: string; role: string }>(
         'SELECT employee_id, full_name, job_title, department, role FROM helpdesk.v_my_profile ORDER BY employee_id'));
     res.json({ employees: rows.rows });
   });
 
-  app.get('/api/admin/leave', requireAuth(), rbac('hr_admin'), async (req, res) => {
+  api.get('/admin/leave', requireAuth(), rbac('hr_admin'), async (req, res) => {
     const rows = await withIdentity(pools.read, req.auth!.identity, client =>
       client.query<{ employee_id: string; annual_days_left: string }>(
         'SELECT employee_id, annual_days_left FROM helpdesk.v_my_leave ORDER BY employee_id'));
     res.json({ balances: rows.rows });
   });
 
-  app.get('/api/it/tickets', requireAuth(), rbac('it_admin'), async (req, res) => {
+  api.get('/it/tickets', requireAuth(), rbac('it_admin'), async (req, res) => {
     const rows = await withIdentity(pools.read, req.auth!.identity, client =>
       client.query('SELECT id::text, employee_id, subject, category, status, created_at FROM helpdesk.v_my_tickets ORDER BY created_at DESC LIMIT 100'));
     res.json({ tickets: rows.rows });
   });
 
-  app.get('/api/audit/recent', requireAuth(), rbac('auditor'), async (req, res) => {
+  api.get('/audit/recent', requireAuth(), rbac('auditor'), async (req, res) => {
     // The auditor role holds SELECT on this view and nothing else: no employee records, no
     // credentials, no sessions.
     const limit = Math.min(Number(req.query.limit ?? 50) || 50, 200);
@@ -399,7 +440,7 @@ export function createApp(deps: AppDeps): express.Express {
   // Uploading a document never changes what the assistant answers; activation does. The
   // router only admits administrators, the service decides which categories each may manage.
   if (deps.policies && deps.indexQueue) {
-    app.use('/api/admin/policies', createPolicyRouter({
+    api.use('/admin/policies', createPolicyRouter({
       service: deps.policies,
       queue: deps.indexQueue,
       config,
@@ -415,12 +456,59 @@ export function createApp(deps: AppDeps): express.Express {
   const input = z.object({ question: z.string().max(500).transform(normalize).pipe(z.string().min(1)) }).strict();
   const uploads = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0, parts: 2 } });
 
-  app.post('/api/chat', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), express.json({ limit: '4kb' }), async (req, res) => {
+  api.post('/chat', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), express.json({ limit: '4kb' }), async (req, res) => {
     const parsed = input.safeParse(req.body);
-    if (!parsed.success) { res.status(400).json({ error: 'Send one nonblank question of at most 500 characters.' }); return; }
-    const result: Reply = await answer(parsed.data.question, req.auth!.identity, (tool, outcome) => {
-      void audit(req, { event: 'tool_call', outcome, detail: { tool } });
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Send one nonblank question of at most 500 characters.', code: 'invalid_input', requestId: req.requestId });
+      return;
+    }
+    const identity = req.auth!.identity;
+    const started = performance.now();
+    let lastTool: { name: string; outcome: 'allowed' | 'failed' | 'denied' } | null = null;
+    let result: Reply;
+    try {
+      // One span for the workflow, with each lifecycle step as an event on it. The graph
+      // reports the steps it took; nothing here re-derives them.
+      result = await telemetry.span('workflow.chat', { 'request.id': req.requestId }, async span => {
+        const reply = await answer(parsed.data.question, identity, (tool, outcome) => {
+          lastTool = { name: tool, outcome };
+          telemetry.metrics.tool(tool, outcome);
+          void audit(req, { event: 'tool_call', outcome, detail: { tool } });
+        });
+        span.setAttribute('request.route', reply.route);
+        if (reply.trace?.intent) span.setAttribute('intent.label', reply.trace.intent);
+        if (typeof reply.trace?.confidence === 'number') span.setAttribute('intent.confidence', reply.trace.confidence);
+        if (reply.trace?.retrieval) {
+          span.setAttribute('retrieval.method', reply.trace.retrieval.method);
+          span.setAttribute('retrieval.abstained', reply.trace.retrieval.abstained);
+        }
+        for (const step of reply.trace?.workflow?.steps ?? []) span.addEvent(`step.${step}`);
+        return reply;
+      });
+    } catch (error) {
+      // The graph already turns a dependency failure into an `unavailable` reply; reaching
+      // here means something it did not anticipate. Logged by name, never by content.
+      telemetry.logger.error('chat_failed', { request_id: req.requestId, reason: (error as Error).name, status: 503 });
+      telemetry.metrics.error('chat_failed');
+      res.status(503).json({ error: 'The helpdesk could not answer that right now.', code: 'unavailable', requestId: req.requestId });
+      return;
+    }
+    const trace = buildRequestTrace({
+      requestId: req.requestId, employeeId: identity.employeeId, role: identity.role,
+      reply: result, latencyMs: performance.now() - started, tool: lastTool,
     });
+    telemetry.metrics.chat(result.route);
+    if (result.trace?.intent) telemetry.metrics.intent(result.trace.intent, result.trace.intentAction ?? 'route');
+    if (result.trace?.retrieval) {
+      telemetry.metrics.retrieval(
+        result.trace.retrieval.method,
+        result.trace.retrieval.abstained ? 'abstained' : 'hit',
+        (result.trace.retrieval.durationMs ?? 0) / 1000,
+      );
+    }
+    // Recorded before the response is written: a trace that lands after the client has moved
+    // on is a trace the viewer cannot open from the answer it describes.
+    await telemetry.record(trace);
     await audit(req, { event: 'chat', outcome: 'allowed', detail: {
       route: result.route,
       // Authorized diagnostics only: the label and its confidence, never the question text.
@@ -433,11 +521,12 @@ export function createApp(deps: AppDeps): express.Express {
       retrievals: result.trace?.workflow?.retrievals ?? null,
       evidence_sufficient: result.trace?.workflow?.sufficient ?? null,
       answer_engine: result.trace?.workflow?.engine ?? null,
+      attribution: trace.attribution,
     } });
-    res.json(result);
+    res.json({ ...result, requestId: req.requestId });
   });
 
-  app.post('/api/voice', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), uploads.single('audio'), async (req, res) => {
+  api.post('/voice', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), uploads.single('audio'), async (req, res) => {
     const voice = deps.voice;
     if (!voice) { res.status(503).json({ error: 'Hosted voice is not configured. Use browser voice instead.' }); return; }
     if (!req.file?.size || !supportedAudioType(req.file.mimetype)) { res.status(400).json({ error: 'Send a supported microphone recording.' }); return; }
@@ -451,11 +540,51 @@ export function createApp(deps: AppDeps): express.Express {
     let audio: string | undefined;
     try { audio = await voice.speak(result.answer); } catch { /* Browser can speak the same safe text. */ }
     const transcript = result.route === 'blocked' ? '[blocked input]' : redact(parsed.data.question).clean;
+    // A voice request is traced like a typed one: the same workflow ran, and a bad spoken
+    // answer needs the same "which stage" answer as a bad typed one.
+    await telemetry.record(buildRequestTrace({
+      requestId: req.requestId, employeeId: req.auth!.identity.employeeId, role: req.auth!.identity.role,
+      reply: result, latencyMs: 0,
+    }));
+    telemetry.metrics.chat(result.route);
     await audit(req, { event: 'voice_chat', outcome: 'allowed', detail: { route: result.route } });
     res.json({ ...result, transcript, audio } satisfies Reply & { transcript: string; audio?: string });
   });
 
-  app.get('/api/status', (_req, res) => { res.json({ voice: deps.voice ? 'hosted' : 'browser' }); });
+  api.get('/status', (_req, res) => { res.json({ voice: deps.voice ? 'hosted' : 'browser' }); });
+
+  // ---- Phase 8: the dashboard read APIs and the two admin actions --------
+  api.use(createInsightsRouter({
+    config, pools, telemetry, tools, sections: deps.sections,
+    requireAuth, requireCsrf, rbac, audit,
+    rateLimit: rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'),
+    version: deps.version ?? '2.0.0',
+    features: () => ({
+      voice: deps.voice ? 'hosted' : 'browser',
+      generator: deps.generator ? 'local' : deps.generate ? 'hosted' : 'extractive',
+      retrieval: deps.retrieveEvidence ? 'corrective' : deps.retrieve ? 'hybrid' : 'lexical',
+      intent: deps.intent ? 'model' : 'keyword',
+      indexer: deps.indexQueue ? 'running' : 'off',
+      policies: deps.policies ? 'manageable' : 'read-only',
+      tracing: telemetry.traces.kind,
+      metrics: config.metrics.enabled ? 'on' : 'off',
+      otlp: config.otel.endpoint ? 'on' : 'off',
+    }),
+    ...(deps.workflowStatus ? { workflowStatus: deps.workflowStatus } : {}),
+    ...(deps.flushCache ? { flushCache: deps.flushCache } : {}),
+    ...(deps.reindex ? { reindex: deps.reindex } : {}),
+    ...(deps.evalDir ? { evalDir: deps.evalDir } : {}),
+  }));
+
+  // The terminal error handler for everything above it, so a thrown error becomes
+  // `{error, code, requestId}` rather than Express's HTML stack page.
+  api.use(apiErrorHandler());
+
+  // One router, two prefixes. `/api/v1` is the versioned contract the UI and any other
+  // client should use; `/api` is the same handlers mounted for the clients that existed
+  // before it. There is a single implementation, so the two cannot drift apart.
+  app.use('/api/v1', api);
+  app.use('/api', api);
 
   // ---- pages --------------------------------------------------------------
   const publicDirectory = process.env.PUBLIC_DIR ?? fileURLToPath(new URL('../../public', import.meta.url));
@@ -467,6 +596,16 @@ export function createApp(deps: AppDeps): express.Express {
   app.get('/index.html', requirePageAuth(), async (_req, res) => {
     res.type('html').send(await readFile(`${publicDirectory}/index.html`, 'utf8'));
   });
+
+  // The dashboard pages are served behind the session like the assistant is. They are static
+  // shells with no data in them: every panel fetches from an API that checks the role, so a
+  // page a role may not use renders a clear notice rather than a blank screen, and the HTML
+  // itself leaks nothing.
+  for (const page of ['dashboard', 'admin', 'evaluation', 'security', 'traces'] as const) {
+    app.get(`/${page}.html`, requirePageAuth(), async (_req, res) => {
+      res.type('html').send(await readFile(`${publicDirectory}/${page}.html`, 'utf8'));
+    });
+  }
 
   app.get('/policy/:name', requirePageAuth(), (req, res) => {
     const list = deps.sections.filter(section => section.doc === req.params.name);

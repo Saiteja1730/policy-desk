@@ -39,6 +39,17 @@ const rawSchema = z.object({
   OPENAI_TTS_VOICE: z.string().trim().default('alloy'),
   TRUST_PROXY: flag,
   SEED_DEMO_ACCOUNTS: flag,
+  // --- Phase 8: observability and HTTP behaviour -------------------------
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.string().trim().url().optional(),
+  OTEL_SERVICE_NAME: z.string().trim().default('securedesk-ai'),
+  // `key=value,key=value`, the same shape the OTel spec uses for exporter headers.
+  OTEL_EXPORTER_OTLP_HEADERS: z.string().trim().optional(),
+  METRICS_ENABLED: z.enum(['true', 'false']).default('true').transform(value => value === 'true'),
+  METRICS_TOKEN: z.string().trim().min(16).optional(),
+  TRACE_STORE: z.enum(['postgres', 'memory']).default('postgres'),
+  TRACE_RETENTION_HOURS: z.coerce.number().int().min(1).max(720).default(24),
+  REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(20_000),
 });
 
 export type Config = {
@@ -59,6 +70,13 @@ export type Config = {
   openai: { apiKey?: string; generation: boolean; chatModel: string; sttModel: string; ttsModel: string; ttsVoice: string };
   trustProxy: boolean;
   seedDemoAccounts: boolean;
+  /** Phase 8: what the process writes, and where. */
+  logLevel: 'debug' | 'info' | 'warn' | 'error';
+  otel: { endpoint?: string; serviceName: string; headers?: Record<string, string> };
+  metrics: { enabled: boolean; token?: string };
+  traceStore: 'postgres' | 'memory';
+  traceRetentionHours: number;
+  requestTimeoutMs: number;
   ephemeralSecrets: string[];
   /** Configuration that works but should not ship: reported at startup, never fatal here. */
   warnings: string[];
@@ -133,7 +151,30 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
     },
     trustProxy: env.TRUST_PROXY,
     seedDemoAccounts: env.SEED_DEMO_ACCOUNTS,
+    logLevel: env.LOG_LEVEL,
+    otel: {
+      ...(env.OTEL_EXPORTER_OTLP_ENDPOINT ? { endpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT } : {}),
+      serviceName: env.OTEL_SERVICE_NAME,
+      ...(env.OTEL_EXPORTER_OTLP_HEADERS ? { headers: parseHeaderList(env.OTEL_EXPORTER_OTLP_HEADERS) } : {}),
+    },
+    metrics: { enabled: env.METRICS_ENABLED, ...(env.METRICS_TOKEN ? { token: env.METRICS_TOKEN } : {}) },
+    traceStore: env.TRACE_STORE,
+    traceRetentionHours: env.TRACE_RETENTION_HOURS,
+    requestTimeoutMs: env.REQUEST_TIMEOUT_MS,
     ephemeralSecrets,
     warnings,
   };
+}
+
+/** `k=v,k2=v2` -> `{k: 'v', k2: 'v2'}`. A malformed pair is skipped rather than fatal. */
+export function parseHeaderList(raw: string): Record<string, string> {
+  const headers: Record<string, string> = {};
+  for (const pair of raw.split(',')) {
+    const index = pair.indexOf('=');
+    if (index < 1) continue;
+    const name = pair.slice(0, index).trim();
+    const value = pair.slice(index + 1).trim();
+    if (name && value) headers[name] = value;
+  }
+  return headers;
 }

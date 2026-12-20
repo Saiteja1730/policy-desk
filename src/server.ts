@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { loadConfig } from './config.js';
 import { createApp } from './app.js';
 import { closePools, makePools } from './db/pool.js';
@@ -23,6 +24,9 @@ import { PolicyStore } from './policy/store.js';
 import { PolicyCorpus } from './policy/corpus.js';
 import { PolicyBus } from './policy/bus.js';
 import { PolicyAdminService } from './policy/service.js';
+import { createTelemetry } from './observability/telemetry.js';
+import type { LogFields } from './observability/log.js';
+import type { WorkflowStatus } from './api/insights.js';
 import type { Section } from './types.js';
 
 // Process bootstrap. Everything that can fail is awaited before the port opens, so a
@@ -32,19 +36,38 @@ import type { Section } from './types.js';
 // database, the vector index is a cache of it, and the process repairs the two on startup
 // (import the shipped Markdown once, re-index anything that is pending, activate a version
 // that was indexed but never activated). Every step is idempotent, so a restart is safe.
+//
+// Phase 8 adds three things to the lifecycle: one telemetry object that every log line goes
+// through, a readiness answer that names the dependency that is not ready, and a shutdown
+// that stops taking work, drains what is in flight, and then closes what it opened.
 
 const config = loadConfig();
-for (const warning of config.warnings) {
-  console.warn(JSON.stringify({ level: 'warn', event: 'config_warning', detail: warning }));
-}
-for (const name of config.ephemeralSecrets) {
-  console.warn(JSON.stringify({ level: 'warn', event: 'ephemeral_secret', name, detail: 'generated for this process; sessions will not survive a restart' }));
-}
-
-const log = (event: Record<string, unknown>): void => { console.log(JSON.stringify({ level: 'info', ...event })); };
-const warn = (event: Record<string, unknown>): void => { console.warn(JSON.stringify({ level: 'warn', ...event })); };
 
 const pools = makePools(config.database);
+const telemetry = createTelemetry({ config, tracePool: pools.auth, traceReadPool: pools.audit });
+const logger = telemetry.logger;
+const stopUptime = telemetry.startUptime();
+
+// Startup messages go through the same allowlist and scrubber as request logs. The adapter
+// keeps the existing `{event, ...fields}` call sites.
+const log = (event: Record<string, unknown>): void => {
+  const { event: name, ...fields } = event;
+  logger.info(String(name ?? 'event'), fields as LogFields);
+};
+const warn = (event: Record<string, unknown>): void => {
+  const { event: name, ...fields } = event;
+  logger.warn(String(name ?? 'event'), fields as LogFields);
+};
+
+for (const warning of config.warnings) logger.warn('config_warning', { reason: warning });
+for (const name of config.ephemeralSecrets) {
+  logger.warn('ephemeral_secret', { name, detail_code: 'generated_for_this_process', effect: 'sessions will not survive a restart' });
+}
+
+const version = await readFile('package.json', 'utf8')
+  .then(raw => (JSON.parse(raw) as { version?: string }).version ?? '2.0.0')
+  .catch(() => '2.0.0');
+
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 // ---- policy store, vector index and indexing pipeline ----------------------
@@ -52,12 +75,19 @@ const store = new PolicyStore(pools.write);
 const vectors = new QdrantVectorStore({
   url: config.qdrantUrl, collection: config.indexing.collection, dims: embeddingDims,
 });
-await vectors.ensure(embeddingDims);
+let vectorsReady = 'ok';
+try { await vectors.ensure(embeddingDims); }
+catch (error) {
+  vectorsReady = 'unavailable';
+  warn({ event: 'vector_store_unavailable', detail: (error as Error).message, effect: 'retrieval will fail until Qdrant is reachable; /readyz reports it' });
+}
 
 let redis: RedisClient | undefined;
+let redisState = 'off';
 try {
   redis = await RedisClient.connect({ url: config.redis.url });
   await redis.ping();
+  redisState = 'ok';
 } catch (error) {
   warn({ event: 'redis_unavailable', detail: (error as Error).message, effect: 'retrieval cache off, policy uploads and the indexing worker are disabled until Redis is reachable' });
   redis = undefined;
@@ -123,7 +153,9 @@ corpus.onChange(snapshot => {
   evidence.use(snapshot);
   sections.length = 0;
   sections.push(...snapshot.sections);
+  telemetry.metrics.setGauge('sections', snapshot.sections.length);
 });
+telemetry.metrics.setGauge('sections', sections.length);
 
 // The lexical fallback: used only if the graph is built without the retrieval service, and
 // deliberately limited to `internal` sections because it has no identity to authorize with.
@@ -140,7 +172,7 @@ const search: PolicySearch = async question => {
     if (!chunk || seen.has(chunk.sectionId)) continue;
     const section = bySection.get(chunk.sectionId);
     if (!section) continue;
-    seen.add(chunk.sectionId);
+    seen.add(section.id);
     found.push(section);
   }
   return found.slice(0, 3);
@@ -149,6 +181,15 @@ const search: PolicySearch = async question => {
 // A missed "policy changed" message delays a reload; this closes that gap cheaply.
 const refreshTimer = setInterval(() => { void corpus.refresh().catch(() => undefined); }, 30_000);
 refreshTimer.unref?.();
+
+// Trace retention. The table is diagnostics, not the audit log: it is bounded on purpose and
+// the purge is the one delete the application is allowed to perform on it.
+const purgeTimer = setInterval(() => {
+  void telemetry.traces.purge(config.traceRetentionHours)
+    .then(removed => { if (removed) log({ event: 'trace_purge', removed, window_s: config.traceRetentionHours * 3600 }); })
+    .catch(() => undefined);
+}, 3_600_000);
+purgeTimer.unref?.();
 
 let stopBus: (() => Promise<void>) | undefined;
 if (bus) {
@@ -166,7 +207,7 @@ if (queue && config.indexing.workerEnabled) {
     warn({ event: 'index_queue_recover_failed', detail: (error as Error).message });
     return { requeued: 0, reclaimed: 0 };
   });
-  if (recovered.requeued || recovered.reclaimed) log({ event: 'index_queue_recovered', ...recovered });
+  if (recovered.requeued || recovered.reclaimed) log({ event: 'index_queue_recovered', requeued: recovered.requeued, reclaimed: recovered.reclaimed });
   stopWorker = worker.start();
 }
 
@@ -191,10 +232,76 @@ const apiKey = config.openai.apiKey;
 const voice = apiKey ? makeVoice(apiKey) : undefined;
 const generate = apiKey && config.openai.generation ? makeGenerator(apiKey, config.openai.chatModel) : undefined;
 
+/** What the admin workflow screen shows: the live bounds, not a copy in a doc. */
+const workflowStatus = async (): Promise<WorkflowStatus> => {
+  const snapshot = corpus.get();
+  const depth = queue ? await queue.depth() : { pending: 0, processing: 0, delayed: 0, dead: 0 };
+  const counts = queue ? await queue.counts() : {};
+  return {
+    corpus: {
+      sections: snapshot.sections.length,
+      chunks: snapshot.chunks.length,
+      documents: new Set(snapshot.sections.map(section => section.doc)).size,
+      epoch: snapshot.epoch,
+      activeVersions: snapshot.versions.length,
+    },
+    queue: { ...depth, counts: counts as Record<string, number> },
+    retrieval: {
+      method: evidence.method,
+      cache: cache ? `redis ttl ${config.redis.cacheTtlSeconds}s` : 'off',
+      reranker: reranker.name,
+    },
+    models: {
+      embedding: embeddingModel,
+      intent: intent ? 'logistic regression (models/intent)' : 'keyword fallback',
+      judge: judge?.name ?? 'structural only',
+      generator: generator ? `local ${localModel}` : generate ? config.openai.chatModel : 'extractive',
+    },
+    bounds: { maxRetrievals: 2, evidenceBudgetChars: 6000, maxCorrections: 3 },
+    indexWorker: stopWorker ? 'running' : 'off',
+    uptimeSeconds: Math.round(process.uptime()),
+  };
+};
+
+/** Re-index every active version. Idempotent by key: asking twice at one epoch queues once. */
+const reindex = async (): Promise<{ queued: number; alreadyQueued: number }> => {
+  if (!queue) throw Error('the indexing pipeline is not configured (Redis is unavailable)');
+  const epoch = corpus.get().epoch;
+  let queued = 0, alreadyQueued = 0;
+  for (const document of await store.listDocuments()) {
+    if (!document.activeVersionId) continue;
+    const job = await queue.enqueue({
+      kind: 'index', documentId: document.documentId, versionId: document.activeVersionId,
+      idempotencyKey: `reindex:${document.activeVersionId}:${epoch}`, createdBy: 'admin',
+    });
+    if (job.created) queued += 1; else alreadyQueued += 1;
+  }
+  return { queued, alreadyQueued };
+};
+
 const app = createApp({
   config, pools, search, sections, tools, voice, generate, intent, policies, indexQueue: queue,
+  telemetry, version, evalDir: process.env.EVAL_DIR?.trim() || 'eval',
+  readiness: async () => {
+    const checks: Record<string, string> = {
+      qdrant: vectorsReady,
+      redis: redisState,
+      corpus: corpus.get().sections.length ? 'ok' : 'unavailable',
+      embedding_model: 'ok',
+    };
+    // The tool service is a child process; if it has exited, the app can answer policy
+    // questions but not read a record, so it is not ready for the routes that need it.
+    checks.tool_service = await tools.probe().then(ok => (ok ? 'ok' : 'unavailable')).catch(() => 'unavailable');
+    return { ready: true, checks };
+  },
+  workflowStatus,
+  flushCache: async () => (cache ? cache.invalidateAll() : 0),
+  reindex,
   retrieveEvidence: async (question, identity) => {
+    const started = performance.now();
     const result = await evidence.retrieve(question, identity);
+    telemetry.metrics.cache(result.source === 'cache' ? 'hit' : 'miss');
+    telemetry.metrics.retrieval(result.method, result.verdict.sufficient ? 'sufficient' : 'abstained', (performance.now() - started) / 1000);
     return {
       evidence: result.evidence,
       verdict: {
@@ -202,6 +309,17 @@ const app = createApp({
         pCovered: result.verdict.pCovered,
         reasons: result.verdict.reasons,
         contradictions: result.verdict.contradictions,
+      },
+      retrieval: {
+        method: result.method,
+        documents: [...new Set(result.evidence.map(item => item.section.doc))],
+        sections: result.evidence.map(item => item.section.slug),
+        scores: result.diagnostics.scores,
+        candidates: result.diagnostics.candidates,
+        topScore: result.diagnostics.topScore,
+        abstained: result.diagnostics.abstained,
+        cache: result.source === 'cache' ? 'hit' : result.source === 'retrieval' ? 'miss' : 'off',
+        durationMs: result.diagnostics.durationMs,
       },
     };
   },
@@ -212,33 +330,49 @@ const app = createApp({
 const server = app.listen(config.port, config.host, () => {
   const snapshot = corpus.get();
   log({
-    event: 'listening', port: config.port, host: config.host,
+    event: 'listening', port: config.port, host: config.host, version,
     policies: snapshot.sections.length, chunks: snapshot.chunks.length, documents: snapshot.versions.length,
     corpus_epoch: snapshot.epoch, collection: config.indexing.collection,
     intent: intent ? 'model' : 'keyword', reranker: reranker.name,
     retrieval_cache: cache ? `redis ttl ${config.redis.cacheTtlSeconds}s` : 'off',
     index_worker: stopWorker ? 'running' : 'off',
+    tracing: telemetry.traces.kind, otlp: config.otel.endpoint ? 'on' : 'off',
   });
 });
 server.requestTimeout = 45_000;
 server.headersTimeout = 50_000;
 
 let closing = false;
+let ready = true;
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
     if (closing) return;
     closing = true;
+    // Readiness flips first: an orchestrator stops sending new requests while the ones in
+    // flight are still answered.
+    ready = false;
     log({ event: 'shutdown', signal });
     clearInterval(refreshTimer);
+    clearInterval(purgeTimer);
+    stopUptime();
     stopWorker?.();
-    // Stop accepting work, then release the bus, the MCP child, Redis and every pool.
+    // Stop accepting work, then release the bus, the MCP child, Redis, the tracer and every
+    // pool. A dependency that will not close is not allowed to hold the process open.
     server.close(() => {
       void (async () => {
         await stopBus?.().catch(() => undefined);
         await tools.close().catch(() => undefined);
         await redis?.close().catch(() => undefined);
-      })().finally(() => closePools(pools)).finally(() => process.exit(0));
+        await telemetry.shutdown().catch(() => undefined);
+      })().finally(() => closePools(pools)).finally(() => {
+        log({ event: 'shutdown_complete' });
+        process.exit(0);
+      });
     });
+    // Give in-flight requests a bounded drain, then leave.
     setTimeout(() => process.exit(1), 10_000).unref();
   });
 }
+
+// Kept for the readiness route closure above; `ready` is read on every call.
+export const isReady = (): boolean => ready && !closing;

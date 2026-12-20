@@ -57,7 +57,13 @@ export type ReplyTrace = {
     topScore?: number;
     abstained: boolean;
     variants?: number;
-    candidates?: { vector: number; bm25: number; fused: number; reranked: number };
+    candidates?: { vector: number; bm25: number; fused: number; reranked: number; authorized?: number };
+    /** Section slugs the answer may cite, so a citation can be checked against them. */
+    sections?: string[];
+    /** Fused and cross-encoder scores for the top candidates. Numbers only. */
+    scores?: { id: string; fused: number; rerank: number }[];
+    cache?: 'hit' | 'miss' | 'off';
+    durationMs?: number;
   };
 };
 

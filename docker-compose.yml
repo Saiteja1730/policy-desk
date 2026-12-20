@@ -38,6 +38,16 @@ services:
       OPENAI_STT_MODEL: ${OPENAI_STT_MODEL:-whisper-1}
       OPENAI_TTS_MODEL: ${OPENAI_TTS_MODEL:-gpt-4o-mini-tts}
       OPENAI_TTS_VOICE: ${OPENAI_TTS_VOICE:-alloy}
+      # Observability. LOG_LEVEL controls the structured log; /metrics answers loopback
+      # callers without a token, so the monitoring profile sets one for the scrape.
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TRACE_STORE: ${TRACE_STORE:-postgres}
+      TRACE_RETENTION_HOURS: ${TRACE_RETENTION_HOURS:-24}
+      METRICS_ENABLED: ${METRICS_ENABLED:-true}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-securedesk-ai}
+      REQUEST_TIMEOUT_MS: ${REQUEST_TIMEOUT_MS:-20000}
     # The schema is applied by the postgres service on first boot; the seed step creates the
     # demo credentials (password hashes are produced by the app's own hasher, not by SQL), and
     # then the server starts. Seeding is idempotent, so a restart is safe.
@@ -69,6 +79,7 @@ services:
       - ./db/002_securedesk.sql:/docker-entrypoint-initdb.d/01-002_securedesk.sql:ro
       - ./db/003_phase3.sql:/docker-entrypoint-initdb.d/02-003_phase3.sql:ro
       - ./db/004_phase6.sql:/docker-entrypoint-initdb.d/03-004_phase6.sql:ro
+      - ./db/005_phase8.sql:/docker-entrypoint-initdb.d/04-005_phase8.sql:ro
       - postgres_data:/var/lib/postgresql/data
   redis:
     image: redis:7.4-alpine
@@ -86,6 +97,36 @@ services:
       - '127.0.0.1:6333:6333'
     volumes:
       - qdrant_data:/qdrant/storage
+  # Optional monitoring profile: `docker compose --profile monitoring up`.
+  # Both services are off by default so the core stack stays small enough for a laptop.
+  prometheus:
+    profiles: ['monitoring']
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # The same bearer token the app is given, as a file. Create it with:
+      #   printf '%s' "$METRICS_TOKEN" > ops/metrics-token
+      - ./ops/metrics-token:/etc/prometheus/metrics-token:ro
+    ports:
+      - '127.0.0.1:9090:9090'
+    depends_on:
+      - app
+  grafana:
+    profiles: ['monitoring']
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - '127.0.0.1:3001:3000'
+    depends_on:
+      - prometheus
+
 volumes:
   postgres_data:
   qdrant_data:
+  grafana_data:

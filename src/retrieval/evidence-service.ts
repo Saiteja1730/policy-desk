@@ -41,6 +41,18 @@ export type EvidenceResult = {
   /** Where the evidence came from: the cache or a fresh retrieval. Diagnostics only. */
   source: 'cache' | 'retrieval' | 'cache-unavailable';
   method: string;
+  /**
+   * What the ranking actually did, for the trace. Scores and candidate counts only: no
+   * passage text, so this can be logged and stored without redaction.
+   */
+  diagnostics: {
+    candidates: { vector: number; bm25: number; fused: number; reranked: number; authorized: number };
+    scores: { id: string; fused: number; rerank: number }[];
+    topScore: number;
+    abstained: boolean;
+    durationMs: number;
+    corrections: number;
+  };
 };
 
 export type EvidenceServiceDeps = {
@@ -163,6 +175,13 @@ export class EvidenceService {
             evidence,
             verdict: cached.verdict ?? { sufficient: true, reasons: ['cached'], contradictions: [] },
             source: 'cache', method: this.retriever.method,
+            diagnostics: {
+              candidates: { vector: 0, bm25: 0, fused: cached.hits.length, reranked: 0, authorized: 0 },
+              scores: cached.hits.slice(0, 5).map(hit => ({ id: hit.chunkId, fused: hit.score, rerank: hit.rerankScore ?? 0 })),
+              topScore: cached.hits[0]?.rerankScore ?? cached.hits[0]?.score ?? 0,
+              abstained: cached.verdict ? !cached.verdict.sufficient : false,
+              durationMs: 0, corrections: 0,
+            },
           };
         }
         // The corpus moved under the entry: treat it as a miss and let retrieval run.
@@ -187,6 +206,20 @@ export class EvidenceService {
           return false;
         });
     }
-    return { evidence, verdict, source: cache ? 'retrieval' : 'cache-unavailable', method: this.retriever.method };
+    return {
+      evidence, verdict,
+      source: cache ? 'retrieval' : 'cache-unavailable',
+      method: this.retriever.method,
+      diagnostics: {
+        candidates: result.diagnostics.candidates,
+        scores: result.hits.slice(0, 5).map(hit => ({
+          id: hit.chunk.chunkId, fused: Number(hit.score.toFixed(4)), rerank: Number((hit.rerankScore ?? 0).toFixed(4)),
+        })),
+        topScore: result.diagnostics.topScore,
+        abstained: result.diagnostics.abstained,
+        durationMs: Math.round(result.diagnostics.timingsMs.total ?? 0),
+        corrections: Math.max(0, result.attempts.length - 1),
+      },
+    };
   }
 }

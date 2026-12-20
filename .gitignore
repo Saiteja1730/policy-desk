@@ -11,3 +11,6 @@ dist/
 models/*
 !models/intent/
 !models/coverage/
+
+# Qdrant leaves this marker when it initialises a storage directory in the working tree
+.qdrant-initialized

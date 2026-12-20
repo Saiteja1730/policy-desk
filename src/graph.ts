@@ -39,7 +39,24 @@ export type EvidenceVerdict = {
   contradictions?: string[];
 };
 
-export type EvidenceBundle = { evidence: PolicyEvidence[]; verdict: EvidenceVerdict };
+/**
+ * What the retrieval layer reports, in the form the trace stores: method, identifiers,
+ * scores and counts. Deliberately no passage text, so a trace can be written without
+ * redaction and a reviewer can still see what ranked where.
+ */
+export type RetrievalSummary = {
+  method: string;
+  documents: string[];
+  sections: string[];
+  scores: { id: string; fused: number; rerank: number }[];
+  candidates: { vector: number; bm25: number; fused: number; reranked: number; authorized: number };
+  topScore: number;
+  abstained: boolean;
+  cache: 'hit' | 'miss' | 'off';
+  durationMs: number;
+};
+
+export type EvidenceBundle = { evidence: PolicyEvidence[]; verdict: EvidenceVerdict; retrieval?: RetrievalSummary };
 
 export type AgentDeps = {
   search: PolicySearch;
@@ -77,6 +94,7 @@ const state = Annotation.Root({
   next: Annotation<'policy' | 'personal' | 'multi' | 'rules' | 'action' | 'clarify' | 'refuse' | 'greeting' | 'escalate' | 'insufficient' | 'compose' | 'correct' | 'finish'>(),
   evidence: Annotation<PolicyEvidence[]>(),
   verdict: Annotation<EvidenceVerdict | undefined>(),
+  retrieval: Annotation<RetrievalSummary | undefined>(),
   retrievals: Annotation<number>(),
   citations: Annotation<Citation[]>(),
   engine: Annotation<'extractive' | 'model' | 'rules' | undefined>(),
@@ -270,7 +288,10 @@ export function buildAgent(deps: AgentDeps) {
       if (deps.retrieveEvidence) {
         const bundle = await deps.retrieveEvidence(question, identity);
         onTool?.('policy_retrieval', 'allowed');
-        return { evidence: bundle.evidence, verdict: bundle.verdict, retrievals: attempt, steps: ['policy_retrieval'] };
+        return {
+          evidence: bundle.evidence, verdict: bundle.verdict, retrieval: bundle.retrieval,
+          retrievals: attempt, steps: ['policy_retrieval'],
+        };
       }
       const evidence = deps.retrieve
         ? await deps.retrieve(question, identity)
@@ -390,12 +411,22 @@ export function buildAgent(deps: AgentDeps) {
     return { reply: { ...candidate, citations: unique }, steps: ['format_citations'] };
   };
 
-  const auditLog = ({ reply: candidate, steps, verdict, retrievals, intent, risk, engine }: typeof state.State) => ({
+  const auditLog = ({ reply: candidate, steps, verdict, retrievals, intent, risk, engine, retrieval }: typeof state.State) => ({
     reply: {
       ...candidate,
       trace: {
         ...(candidate.trace ?? {}),
         ...(intent ? { intent: intent.intent, confidence: intent.confidence, intentAction: intent.action, intentSource: intent.source } : {}),
+        // The retrieval diagnostics the evidence service reported, so the trace says what
+        // ranked where rather than only which route was taken.
+        ...(retrieval ? {
+          retrieval: {
+            method: retrieval.method, documents: retrieval.documents, sections: retrieval.sections,
+            topScore: retrieval.topScore, abstained: retrieval.abstained,
+            candidates: retrieval.candidates, scores: retrieval.scores,
+            cache: retrieval.cache, durationMs: retrieval.durationMs,
+          },
+        } : {}),
         workflow: {
           steps, retrievals: retrievals ?? 0, corrections: Math.max(0, (retrievals ?? 1) - 1),
           sufficient: verdict?.sufficient, pCovered: verdict?.pCovered, engine: engine ?? candidate.engine, risk: risk?.severity,

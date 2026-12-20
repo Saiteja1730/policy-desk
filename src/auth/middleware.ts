@@ -103,7 +103,9 @@ export function authenticate(authPool: Pool, config: Config): RequestHandler {
 export function requireAuth(): RequestHandler {
   return (req, res, next) => {
     if (req.auth) { next(); return; }
-    res.status(401).json({ error: 'Sign in to continue.' });
+    // The same envelope as every other error: a sentence, a stable code and the correlation
+    // id, so a client can branch and a support engineer can find the request.
+    res.status(401).json({ error: 'Sign in to continue.', code: 'unauthenticated', requestId: req.requestId });
   };
 }
 

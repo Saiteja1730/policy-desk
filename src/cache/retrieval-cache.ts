@@ -196,6 +196,20 @@ export class RetrievalCache {
     return removed;
   }
 
+  /**
+   * Delete every cached retrieval result. Safe to repeat, and it changes no source of truth:
+   * the next request simply retrieves instead of reusing. Exposed for the admin screen and
+   * used by a test that asserts a flush leaves nothing behind.
+   */
+  async invalidateAll(): Promise<number> {
+    const keys = await this.redis.scanAll('sd:rc:v1:*');
+    const sets = await this.redis.scanAll('sd:rc:keys:*');
+    let removed = 0;
+    if (keys.length) removed += await this.redis.del(...keys);
+    if (sets.length) removed += await this.redis.del(...sets);
+    return removed;
+  }
+
   async stats(): Promise<{ entries: number; epochSets: number }> {
     const entries = await this.redis.scanAll('sd:rc:v1:*');
     const epochSets = await this.redis.scanAll('sd:rc:keys:*');
