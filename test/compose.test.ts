@@ -73,10 +73,10 @@ void test('the compose file carries every variable the application requires, and
   assert.ok(!urls.has(undefined));
 });
 
-void test('compose applies the Phase 3 schema and seeds before the server starts', async () => {
+void test('compose applies the schema in order and seeds before the server starts', async () => {
   const compose = await readFile(join(process.cwd(), 'docker-compose.yml'), 'utf8');
   const initdb = [...compose.matchAll(/\.\/db\/(\S+\.sql):\/docker-entrypoint-initdb\.d\/(\S+):ro/g)].map(match => match[2]);
-  assert.deepEqual(initdb, ['01-002_securedesk.sql', '02-003_phase3.sql', '03-004_phase6.sql'], 'the schema files are mounted in application order');
+  assert.deepEqual(initdb, ['01-002_securedesk.sql', '02-003_phase3.sql', '03-004_phase6.sql', '04-005_phase8.sql'], 'the schema files are mounted in application order');
   assert.match(compose, /command: \['sh', '-c', 'node dist\/src\/seed\.js && node dist\/src\/server\.js'\]/);
 
   const dockerfile = await readFile(join(process.cwd(), 'Dockerfile'), 'utf8');

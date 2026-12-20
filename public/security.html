@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security | SecureDesk AI</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/security.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar">
+      <span class="tag" id="who-tag"><span class="dot"></span><span id="who">Signed in</span></span>
+      <span class="spacer"></span>
+      <button type="button" id="refresh" class="secondary small">Refresh</button>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Quality</p>
+          <h1>Security</h1>
+          <p>What the guards refused in the last 24 hours, from the audit trail, and what the adversarial suite measured. The audit rows are codes and counts: no question text, no credentials, no record contents.</p>
+        </div>
+        <span class="sample-flag">Fictional data</span>
+      </div>
+      <div id="role-notice"></div>
+      <div id="banner"></div>
+
+      <div class="grid four" id="headline"></div>
+
+      <div class="grid two">
+        <section class="panel">
+          <header><h2>Guardrail outcomes</h2><span class="tag neutral">Last 24 hours</span></header>
+          <div id="guardrails"><p class="fine">Loading…</p></div>
+        </section>
+        <section class="panel">
+          <header><h2>Requests by route</h2><span class="tag neutral">From the trace table</span></header>
+          <div id="routes"><p class="fine">Loading…</p></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <header><h2>Audit events</h2><span class="tag neutral">Counts by event and outcome</span></header>
+        <div class="table-wrap"><table id="events-table">
+          <thead><tr><th>Event</th><th>Outcome</th><th class="num">Count</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel">
+        <header><h2>Refused and failed requests</h2><span class="tag neutral">Redacted</span></header>
+        <div class="table-wrap scroll-y"><table id="recent-table">
+          <thead><tr><th>When</th><th>Event</th><th>Outcome</th><th>Role</th><th>Detail</th><th>Request</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="fine">Detail values are filtered again on the server: an address-shaped or token-shaped value is replaced before it reaches this page.</p>
+      </section>
+
+      <section class="panel">
+        <header><h2>Adversarial suite</h2><span class="tag neutral" id="eval-meta"></span></header>
+        <div class="table-wrap"><table id="eval-table">
+          <thead><tr><th>Measure</th><th class="num">Value</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="fine" id="eval-note"></p>
+      </section>
+
+      <section class="panel">
+        <header><h2>Residual risk</h2></header>
+        <div class="notice warn">
+          <strong>This system is not immune to prompt injection or to a wrong answer.</strong>
+          The suite measures what the guards refused and what got through; a 100% refusal rate on the cases it contains is not a proof of safety. Controls that bound the consequence: the model has no SQL, no arbitrary tool call and no write path; every tool call carries a signed identity assertion and is authorized twice; every write needs a human confirmation bound to a digest; policy numbers come from a rules engine, not from text. Residual risk: an injection inside a retrieved document can still steer the wording of an answer, and a policy gap can still produce an unhelpful refusal.
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

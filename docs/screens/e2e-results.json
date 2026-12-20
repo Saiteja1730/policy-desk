@@ -1,0 +1,86 @@
+{
+  "at": "2026-12-20T08:34:26.733Z",
+  "failures": 0,
+  "results": [
+    {
+      "name": "qdrant and redis are up",
+      "ok": true,
+      "ms": 529
+    },
+    {
+      "name": "the application boots and reports readiness",
+      "ok": true,
+      "ms": 3090
+    },
+    {
+      "name": "the corpus is imported, indexed and active",
+      "ok": true,
+      "ms": 11
+    },
+    {
+      "name": "sign in as an employee",
+      "ok": true,
+      "ms": 610
+    },
+    {
+      "name": "the assistant answers with a citation",
+      "ok": true,
+      "ms": 576
+    },
+    {
+      "name": "a blocked request explains itself",
+      "ok": true,
+      "ms": 257
+    },
+    {
+      "name": "the employee dashboard renders real records",
+      "ok": true,
+      "ms": 493
+    },
+    {
+      "name": "an employee cannot open the trace viewer",
+      "ok": true,
+      "ms": 125
+    },
+    {
+      "name": "an employee cannot open the admin pages",
+      "ok": true,
+      "ms": 149
+    },
+    {
+      "name": "sign in as an HR administrator and read the evaluation dashboard",
+      "ok": true,
+      "ms": 851
+    },
+    {
+      "name": "the policy administration page shows the corpus",
+      "ok": true,
+      "ms": 1572
+    },
+    {
+      "name": "the trace viewer shows the request that was just made",
+      "ok": true,
+      "ms": 375
+    },
+    {
+      "name": "the security dashboard reads the audit trail",
+      "ok": true,
+      "ms": 412
+    },
+    {
+      "name": "no page raised a script error",
+      "ok": true,
+      "ms": 1
+    },
+    {
+      "name": "mobile layout has no horizontal overflow",
+      "ok": true,
+      "ms": 246
+    },
+    {
+      "name": "SIGTERM drains and exits cleanly",
+      "ok": true,
+      "ms": 49
+    }
+  ]
+}
