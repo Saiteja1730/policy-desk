@@ -7,10 +7,15 @@ import { identitySchema, type Identity } from './roles.js';
 export type Pools = { read: Pool; write: Pool; auth: Pool; audit: Pool };
 
 export function makePool(connectionString: string, max = 8): Pool {
+  // A managed Postgres can be suspended when idle and takes a moment to resume, and the
+  // first connection also pays a TLS handshake over the network. Three seconds was tuned for
+  // a database on the same host; on a hosted database that produced
+  // "Connection terminated due to connection timeout" on the first query after a cold start.
+  const connectTimeoutMs = Number(process.env.DB_CONNECT_TIMEOUT_MS ?? 10_000);
   const pool = new Pool({
     connectionString,
     max,
-    connectionTimeoutMillis: 3000,
+    connectionTimeoutMillis: Number.isFinite(connectTimeoutMs) ? connectTimeoutMs : 10_000,
     idleTimeoutMillis: 30_000,
     query_timeout: 3000,
     application_name: 'securedesk',
