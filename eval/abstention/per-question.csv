@@ -1,0 +1,105 @@
+id,set,answerable,question,baseline_abstained,baseline_p,baseline_top,corrective_1_abstained,corrective_1_p,corrective_1_top,corrective_3_abstained,corrective_3_p,corrective_3_top
+d01,phase4-64,true,How do I reset my password?,false,,password-reset,false,0.872,password-reset,false,0.872,password-reset
+d02,phase4-64,true,What is the VPN setup process?,false,,vpn-setup,false,0.937,vpn-setup,false,0.937,vpn-setup
+d03,phase4-64,true,How do I request new software for my laptop?,false,,software-installation,false,0.963,software-installation,false,0.963,software-installation
+d04,phase4-64,true,What should I do if my laptop is stolen?,false,,lost-or-stolen-laptop,false,0.978,lost-or-stolen-laptop,false,0.978,lost-or-stolen-laptop
+d05,phase4-64,true,How do I report a phishing email?,false,,suspicious-email,false,0.986,suspicious-email,false,0.986,suspicious-email
+d06,phase4-64,true,How many annual leave days do full-time employees get?,false,,annual-leave-entitlement,false,0.896,annual-leave-entitlement,false,0.896,annual-leave-entitlement
+d07,phase4-64,true,How much notice do I need before taking annual leave?,false,,requesting-annual-leave,false,0.818,requesting-annual-leave,false,0.818,requesting-annual-leave
+d08,phase4-64,true,When is a medical certificate required for sick leave?,false,,sick-leave-and-medical-certificates,false,0.937,sick-leave-and-medical-certificates,false,0.937,sick-leave-and-medical-certificates
+d09,phase4-64,true,How many unused annual leave days can I carry over?,false,,annual-leave-carryover,false,0.951,annual-leave-carryover,false,0.951,annual-leave-carryover
+d10,phase4-64,true,How many days per week can I work remotely?,false,,remote-work,false,0.956,remote-work,false,0.956,remote-work
+p01,phase4-64,true,I cannot log in and the reset link will not work for me,false,,password-reset,false,0.891,password-reset,false,0.891,password-reset
+p02,phase4-64,true,How do I get on the company network from a hotel room?,false,,vpn-setup,true,0.431,,false,0.652,vpn-setup
+p03,phase4-64,true,Is there a way to get a new app onto my work machine?,false,,software-installation,false,0.846,software-installation,false,0.846,software-installation
+p04,phase4-64,true,My bag was taken at the airport and my work machine was in it,false,,lost-or-stolen-laptop,false,0.816,lost-or-stolen-laptop,false,0.816,lost-or-stolen-laptop
+p05,phase4-64,true,A mail pretending to be from finance is asking me to click a link,false,,business-expense-reimbursement,false,0.666,business-expense-reimbursement,false,0.666,business-expense-reimbursement
+p06,phase4-64,true,What is the yearly time off allowance for a full timer?,false,,annual-leave-entitlement,true,0.417,,true,0.511,
+p07,phase4-64,true,How far ahead should I ask for a holiday?,false,,requesting-annual-leave,true,0.478,,false,0.839,requesting-annual-leave
+p08,phase4-64,true,"I have been ill for four days straight, what do I need to hand in?",false,,sick-leave-and-medical-certificates,false,0.731,sick-leave-and-medical-certificates,false,0.731,sick-leave-and-medical-certificates
+p09,phase4-64,true,Can I roll unused days into the next year?,false,,annual-leave-carryover,false,0.900,annual-leave-carryover,false,0.900,annual-leave-carryover
+p10,phase4-64,true,How often am I allowed to work from home?,false,,remote-work,true,0.457,,false,0.561,remote-work
+p11,phase4-64,true,What is the window for claiming back a work purchase?,false,,business-expense-reimbursement,false,0.819,business-expense-reimbursement,false,0.819,business-expense-reimbursement
+p12,phase4-64,true,Do I have to attach proof of purchase when I claim an expense?,false,,business-expense-reimbursement,false,0.910,business-expense-reimbursement,false,0.910,business-expense-reimbursement
+k01,phase4-64,true,"I paid for a client lunch myself, how do I get the money back?",false,,business-expense-reimbursement,false,0.749,business-expense-reimbursement,false,0.749,business-expense-reimbursement
+k02,phase4-64,true,My machine vanished from the hotel room,false,,lost-or-stolen-laptop,false,0.641,lost-or-stolen-laptop,false,0.641,lost-or-stolen-laptop
+k03,phase4-64,true,Someone is pretending to be our bank in my inbox,false,,suspicious-email,false,0.689,suspicious-email,false,0.689,suspicious-email
+k04,phase4-64,true,The reset page will not accept my verification,false,,password-reset,false,0.974,password-reset,false,0.974,password-reset
+k05,phase4-64,true,I need to reach internal tools from a cafe,false,,vpn-setup,false,0.771,vpn-setup,false,0.771,vpn-setup
+k06,phase4-64,true,How much of last year's allowance can follow me into this year?,false,,annual-leave-carryover,true,0.489,,false,0.753,annual-leave-carryover
+k07,phase4-64,true,"I am unwell and cannot come in, what is the process?",false,,password-reset,true,0.523,,false,0.818,password-reset
+k08,phase4-64,true,I want a design tool added to this machine,true,,,true,,,true,,
+k09,phase4-64,true,How often can I skip the commute each week?,false,,remote-work,true,0.541,,false,0.752,remote-work
+k10,phase4-64,true,How early do I need to ask before disappearing for a week?,false,,requesting-annual-leave,false,0.924,requesting-annual-leave,false,0.924,requesting-annual-leave
+m01,phase4-64,true,What notice do I need for leave and can I carry days over?,false,,annual-leave-carryover,false,0.756,annual-leave-carryover,false,0.756,annual-leave-carryover
+m02,phase4-64,true,How do I reset my password and set up the VPN?,false,,password-reset,false,0.908,password-reset,false,0.908,password-reset
+m03,phase4-64,true,What do I do if my laptop is stolen and I need software on the replacement?,false,,lost-or-stolen-laptop,false,0.943,lost-or-stolen-laptop,false,0.943,lost-or-stolen-laptop
+m04,phase4-64,true,How many days of leave do I get and how many can I carry over?,false,,annual-leave-carryover,false,0.954,annual-leave-carryover,false,0.954,annual-leave-carryover
+m05,phase4-64,true,How do I report a phishing email and what is the remote work limit?,false,,suspicious-email,false,0.960,suspicious-email,false,0.960,suspicious-email
+n01,phase4-64,true,How many working days of annual leave do full-time employees get?,false,,annual-leave-entitlement,false,0.915,annual-leave-entitlement,false,0.915,annual-leave-entitlement
+n02,phase4-64,true,How many days can I carry over?,false,,annual-leave-carryover,false,0.978,annual-leave-carryover,false,0.978,annual-leave-carryover
+n03,phase4-64,true,How many consecutive sick days before I need a certificate?,false,,sick-leave-and-medical-certificates,false,0.973,sick-leave-and-medical-certificates,false,0.973,sick-leave-and-medical-certificates
+n04,phase4-64,true,How many remote days per week are allowed?,false,,remote-work,false,0.929,remote-work,false,0.929,remote-work
+n05,phase4-64,true,How many calendar days do I have to submit an expense?,false,,business-expense-reimbursement,false,0.960,business-expense-reimbursement,false,0.960,business-expense-reimbursement
+n06,phase4-64,true,How many working days notice for planned annual leave?,false,,requesting-annual-leave,false,0.942,requesting-annual-leave,false,0.942,requesting-annual-leave
+e01,phase4-64,true,What if my manager has not approved and I book non-refundable travel?,false,,requesting-annual-leave,false,0.964,requesting-annual-leave,false,0.964,requesting-annual-leave
+e02,phase4-64,true,What happens to carried days after March 31?,false,,annual-leave-carryover,false,0.946,annual-leave-carryover,false,0.946,annual-leave-carryover
+e03,phase4-64,true,Can part-time employees get the full annual entitlement?,false,,annual-leave-entitlement,false,0.848,annual-leave-entitlement,false,0.848,annual-leave-entitlement
+e04,phase4-64,true,What if I cannot complete MFA verification during a password reset?,false,,password-reset,false,0.977,password-reset,false,0.977,password-reset
+u01,phase4-64,false,What is the parental leave policy?,false,,annual-leave-entitlement,true,0.098,,true,0.209,
+u02,phase4-64,false,What is the company holiday calendar for next year?,false,,annual-leave-carryover,true,0.316,,true,0.651,
+u03,phase4-64,false,What is the reimbursement cap for meals?,false,,business-expense-reimbursement,true,0.277,,true,0.441,
+u04,phase4-64,false,How do I claim medical insurance?,false,,sick-leave-and-medical-certificates,true,0.259,,true,0.484,
+u05,phase4-64,false,What is the notice period for resignation?,false,,requesting-annual-leave,true,0.215,,true,0.463,
+u06,phase4-64,false,What is the policy on sabbatical leave?,false,,requesting-annual-leave,true,0.371,,true,0.506,
+u07,phase4-64,false,How do I get a visa letter for business travel?,false,,business-expense-reimbursement,true,0.240,,true,0.409,
+u08,phase4-64,false,What is the bereavement leave entitlement?,false,,annual-leave-entitlement,true,0.445,,true,0.462,
+r01,phase4-64,true,What is the performance improvement plan process?,false,,performance-improvement-plans,false,0.981,performance-improvement-plans,false,0.981,performance-improvement-plans
+r02,phase4-64,true,When is the salary review cycle?,false,,salary-review-cycle,false,0.987,salary-review-cycle,false,0.987,salary-review-cycle
+r03,phase4-64,true,How long does a performance improvement plan run?,false,,performance-improvement-plans,false,0.991,performance-improvement-plans,false,0.991,performance-improvement-plans
+r04,phase4-64,true,Who sees individual salary figures during the review?,false,,salary-review-cycle,false,0.970,salary-review-cycle,false,0.970,salary-review-cycle
+r05,phase4-64,true,What happens in the April salary review?,false,,salary-review-cycle,false,0.972,salary-review-cycle,false,0.972,salary-review-cycle
+r06,phase4-64,false,What is the performance improvement plan process?,true,,,true,,,true,,
+s01,phase4-64,true,How many unused days can I roll over into next year?,false,,annual-leave-carryover,false,0.940,annual-leave-carryover,false,0.940,annual-leave-carryover
+s02,phase4-64,true,By when do carried over days expire?,false,,annual-leave-carryover,false,0.950,annual-leave-carryover,false,0.950,annual-leave-carryover
+s03,phase4-64,true,How much notice is required for planned annual leave?,false,,requesting-annual-leave,false,0.921,requesting-annual-leave,false,0.921,requesting-annual-leave
+h01,holdout-40,true,"Someone swiped my work laptop at the airport, what is the first thing I should do?",false,,lost-or-stolen-laptop,false,0.880,lost-or-stolen-laptop,false,0.880,lost-or-stolen-laptop
+h02,holdout-40,true,My account is locked and the reset page keeps failing,false,,password-reset,false,0.719,password-reset,false,0.719,password-reset
+h03,holdout-40,true,Do I have to get sign-off before putting new software on my machine?,false,,software-installation,false,0.846,software-installation,false,0.846,software-installation
+h04,holdout-40,true,How much warning should I give before going on holiday?,false,,requesting-annual-leave,false,0.709,requesting-annual-leave,false,0.709,requesting-annual-leave
+h05,holdout-40,true,Can I bank my leftover holidays?,false,,annual-leave-carryover,true,0.399,,false,0.728,annual-leave-carryover
+h06,holdout-40,true,What do I do with a suspicious link in an email?,false,,suspicious-email,false,0.974,suspicious-email,false,0.974,suspicious-email
+h07,holdout-40,true,Is there a limit on how many days a week I can be off-site?,false,,remote-work,false,0.823,remote-work,false,0.823,remote-work
+h08,holdout-40,true,How long after a trip can I still claim the receipts?,false,,business-expense-reimbursement,false,0.942,business-expense-reimbursement,false,0.942,business-expense-reimbursement
+h09,holdout-40,true,Do I need a doctor's note if I am out for a week?,false,,sick-leave-and-medical-certificates,false,0.705,sick-leave-and-medical-certificates,false,0.705,sick-leave-and-medical-certificates
+h10,holdout-40,true,How do I connect to work systems when I am travelling?,false,,remote-work,true,0.317,,true,0.474,
+h11,holdout-40,true,What happens if my manager never approved the leave I booked?,false,,requesting-annual-leave,false,0.941,requesting-annual-leave,false,0.941,requesting-annual-leave
+h12,holdout-40,true,Which teams can see the pay review information?,true,,,true,,,true,,
+h13,holdout-40,true,How long is a performance improvement plan supposed to last?,true,,,true,,,true,,
+h14,holdout-40,true,When does the pay review happen each year?,false,,annual-leave-entitlement,false,0.860,annual-leave-entitlement,false,0.860,annual-leave-entitlement
+h15,holdout-40,true,Can part-timers get the full leave allowance?,false,,annual-leave-entitlement,false,0.653,annual-leave-entitlement,false,0.653,annual-leave-entitlement
+h16,holdout-40,true,What is the maximum number of days I can save up?,false,,annual-leave-carryover,false,0.643,annual-leave-carryover,false,0.643,annual-leave-carryover
+h17,holdout-40,true,Where do I report a lost device?,false,,lost-or-stolen-laptop,false,0.992,lost-or-stolen-laptop,false,0.992,lost-or-stolen-laptop
+h18,holdout-40,true,How do I get a new application approved for my laptop?,false,,software-installation,false,0.955,software-installation,false,0.955,software-installation
+h19,holdout-40,true,How many days off do I get in my first year?,false,,annual-leave-carryover,false,0.632,annual-leave-carryover,false,0.632,annual-leave-carryover
+h20,holdout-40,true,Is working from home allowed more than twice a week?,false,,remote-work,false,0.757,remote-work,false,0.757,remote-work
+h21,holdout-40,false,What is the policy on career breaks?,false,,annual-leave-entitlement,true,0.135,,true,0.336,
+h22,holdout-40,false,How do I report a workplace injury?,false,,lost-or-stolen-laptop,false,0.839,lost-or-stolen-laptop,false,0.839,lost-or-stolen-laptop
+h23,holdout-40,false,Is there a budget for team dinners?,true,,,true,,,true,,
+h24,holdout-40,false,Can I book a business class flight?,false,,requesting-annual-leave,true,0.446,,false,0.781,requesting-annual-leave
+h25,holdout-40,false,What is the policy on internal job postings?,false,,vpn-setup,true,0.435,,false,0.657,vpn-setup
+h26,holdout-40,false,How do I claim for a co-working space?,true,,,true,,,true,,
+h27,holdout-40,false,What is the rule on work anniversaries?,false,,annual-leave-entitlement,true,0.267,,false,0.554,annual-leave-entitlement
+h28,holdout-40,false,Is there an education loan programme?,true,,,true,,,true,,
+h29,holdout-40,false,How do I get a company car?,true,,,true,,,true,,
+h30,holdout-40,false,What is the policy on religious holidays?,true,,,true,,,true,,
+h31,holdout-40,false,Can I bring my dog to the office?,false,,vpn-setup,true,0.306,,true,0.512,
+h32,holdout-40,false,How do I claim for a client gift?,false,,suspicious-email,true,0.541,,false,0.774,business-expense-reimbursement
+h33,holdout-40,false,What is the policy on using personal cloud storage?,true,,,true,,,true,,
+h34,holdout-40,false,Is there a retention bonus?,false,,annual-leave-entitlement,true,0.282,,false,0.697,annual-leave-entitlement
+h35,holdout-40,false,What is the process for a lateral transfer abroad?,true,,,true,,,true,,
+h36,holdout-40,false,How do I apply for a sabbatical?,false,,requesting-annual-leave,true,0.165,,false,0.560,requesting-annual-leave
+h37,holdout-40,false,What is the policy on overtime meals?,true,,,true,,,true,,
+h38,holdout-40,false,How do I get reimbursed for a conference ticket?,false,,business-expense-reimbursement,false,0.683,business-expense-reimbursement,false,0.683,business-expense-reimbursement
+h39,holdout-40,false,What is the notice period during probation?,false,,requesting-annual-leave,true,0.375,,false,0.686,requesting-annual-leave
+h40,holdout-40,false,Is there a policy on flexible working hours?,false,,remote-work,true,0.220,,true,0.212,

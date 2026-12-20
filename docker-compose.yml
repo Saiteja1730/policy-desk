@@ -4,27 +4,68 @@ services:
     ports:
       - '127.0.0.1:${PORT:-3000}:3000'
     environment:
+      NODE_ENV: ${NODE_ENV:-development}
       PORT: '3000'
-      DATABASE_URL: postgresql://helpdesk_reader:sample_reader_password@postgres:5432/helpdesk
+      HOST: 0.0.0.0
+      # Four role URLs, not one. The application holds no owner or superuser connection.
+      DATABASE_READ_URL: postgresql://helpdesk_read:${DB_READ_PASSWORD:-dev_read_password}@postgres:5432/helpdesk
+      DATABASE_WRITE_URL: postgresql://helpdesk_write:${DB_WRITE_PASSWORD:-dev_write_password}@postgres:5432/helpdesk
+      DATABASE_AUTH_URL: postgresql://helpdesk_auth:${DB_AUTH_PASSWORD:-dev_auth_password}@postgres:5432/helpdesk
+      DATABASE_AUDIT_URL: postgresql://helpdesk_audit_read:${DB_AUDIT_PASSWORD:-dev_audit_password}@postgres:5432/helpdesk
+      # Development defaults so a fresh clone starts with one command. `npm run secrets`
+      # prints replacements, and the app logs a warning while either default is in use.
+      SESSION_SECRET: ${SESSION_SECRET:-dev-only-session-secret-0123456789abcdef0123456789}
+      MCP_ASSERTION_SECRET: ${MCP_ASSERTION_SECRET:-dev-only-assertion-secret-0123456789abcdef01234567}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SESSION_TTL_MINUTES: ${SESSION_TTL_MINUTES:-480}
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-30}
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+      LOGIN_WINDOW_MINUTES: ${LOGIN_WINDOW_MINUTES:-15}
+      API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-60}
       QDRANT_URL: http://qdrant:6333
+      # Redis carries the indexing queue and the retrieval cache. The job records themselves
+      # live in PostgreSQL, so a Redis restart costs a delay, not a job.
+      REDIS_URL: redis://redis:6379
+      RETRIEVAL_CACHE_ENABLED: ${RETRIEVAL_CACHE_ENABLED:-true}
+      RETRIEVAL_CACHE_TTL_SECONDS: ${RETRIEVAL_CACHE_TTL_SECONDS:-300}
+      INDEX_WORKER_ENABLED: ${INDEX_WORKER_ENABLED:-true}
+      INDEX_JOB_MAX_ATTEMPTS: ${INDEX_JOB_MAX_ATTEMPTS:-5}
+      POLICY_INDEX_COLLECTION: ${POLICY_INDEX_COLLECTION:-helpdesk_policy_chunks}
+      POLICY_MAX_UPLOAD_BYTES: ${POLICY_MAX_UPLOAD_BYTES:-5242880}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       USE_OPENAI_GENERATION: ${USE_OPENAI_GENERATION:-false}
       OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4.1-mini}
       OPENAI_STT_MODEL: ${OPENAI_STT_MODEL:-whisper-1}
       OPENAI_TTS_MODEL: ${OPENAI_TTS_MODEL:-gpt-4o-mini-tts}
       OPENAI_TTS_VOICE: ${OPENAI_TTS_VOICE:-alloy}
+      # Observability. LOG_LEVEL controls the structured log; /metrics answers loopback
+      # callers without a token, so the monitoring profile sets one for the scrape.
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TRACE_STORE: ${TRACE_STORE:-postgres}
+      TRACE_RETENTION_HOURS: ${TRACE_RETENTION_HOURS:-24}
+      METRICS_ENABLED: ${METRICS_ENABLED:-true}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-securedesk-ai}
+      REQUEST_TIMEOUT_MS: ${REQUEST_TIMEOUT_MS:-20000}
+    # The schema is applied by the postgres service on first boot; the seed step creates the
+    # demo credentials (password hashes are produced by the app's own hasher, not by SQL), and
+    # then the server starts. Seeding is idempotent, so a restart is safe.
+    command: ['sh', '-c', 'node dist/src/seed.js && node dist/src/server.js']
     depends_on:
       postgres:
         condition: service_healthy
       qdrant:
         condition: service_started
+      redis:
+        condition: service_healthy
     restart: on-failure:3
   postgres:
     image: postgres:17.12-bookworm
     environment:
       POSTGRES_DB: helpdesk
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: sample_admin_password
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:-sample_admin_password}
     ports:
       - '127.0.0.1:5433:5432'
     healthcheck:
@@ -33,14 +74,59 @@ services:
       timeout: 3s
       retries: 20
     volumes:
-      - ./db/001_seed.sql:/docker-entrypoint-initdb.d/001_seed.sql:ro
+      # Applied in filename order on an empty data directory: the Phase 2 schema, then the
+      # Phase 3 additions (confirmed writes, idempotency, business rules).
+      - ./db/002_securedesk.sql:/docker-entrypoint-initdb.d/01-002_securedesk.sql:ro
+      - ./db/003_phase3.sql:/docker-entrypoint-initdb.d/02-003_phase3.sql:ro
+      - ./db/004_phase6.sql:/docker-entrypoint-initdb.d/03-004_phase6.sql:ro
+      - ./db/005_phase8.sql:/docker-entrypoint-initdb.d/04-005_phase8.sql:ro
       - postgres_data:/var/lib/postgresql/data
+  redis:
+    image: redis:7.4-alpine
+    command: ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory-policy', 'allkeys-lru']
+    ports:
+      - '127.0.0.1:6380:6379'
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 20
   qdrant:
     image: qdrant/qdrant:v1.20.4
     ports:
       - '127.0.0.1:6333:6333'
     volumes:
       - qdrant_data:/qdrant/storage
+  # Optional monitoring profile: `docker compose --profile monitoring up`.
+  # Both services are off by default so the core stack stays small enough for a laptop.
+  prometheus:
+    profiles: ['monitoring']
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # The same bearer token the app is given, as a file. Create it with:
+      #   printf '%s' "$METRICS_TOKEN" > ops/metrics-token
+      - ./ops/metrics-token:/etc/prometheus/metrics-token:ro
+    ports:
+      - '127.0.0.1:9090:9090'
+    depends_on:
+      - app
+  grafana:
+    profiles: ['monitoring']
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - '127.0.0.1:3001:3000'
+    depends_on:
+      - prometheus
+
 volumes:
   postgres_data:
   qdrant_data:
+  grafana_data:

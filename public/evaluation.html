@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI evaluation | SecureDesk AI</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/evaluation.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar">
+      <span class="tag" id="who-tag"><span class="dot"></span><span id="who">Signed in</span></span>
+      <span class="spacer"></span>
+      <button type="button" id="refresh" class="secondary small">Refresh</button>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Quality</p>
+          <h1>AI evaluation</h1>
+          <p>Read from the files the evaluation harnesses wrote. Nothing on this page is computed in the browser, and a suite that has not been run says so rather than showing a number.</p>
+        </div>
+        <span class="sample-flag">Fictional corpus</span>
+      </div>
+      <div id="role-notice"></div>
+      <div id="banner"></div>
+
+      <section class="panel">
+        <header><h2>Retrieval and answer quality</h2><span class="tag neutral" id="rag-meta"></span></header>
+        <div class="table-wrap"><table id="rag-table">
+          <thead><tr>
+            <th>Pipeline</th><th class="num">Recall@1</th><th class="num">Recall@3</th><th class="num">MRR</th><th class="num">nDCG@5</th>
+            <th class="num">Citation</th><th class="num">Answer correct</th><th class="num">Faithful</th>
+            <th class="num">False refusal</th><th class="num">Abstain (unanswerable)</th><th class="num">Latency p50</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div class="grid two" id="rag-charts"></div>
+        <p class="fine" id="rag-note"></p>
+      </section>
+
+      <section class="panel">
+        <header><h2>By question type</h2><span class="tag neutral">Recall@1 per pipeline</span></header>
+        <div class="table-wrap"><table id="type-table">
+          <thead><tr><th>Type</th><th class="num">Questions</th><th class="num">Semantic</th><th class="num">BM25</th><th class="num">Hybrid</th><th class="num">Hybrid + rerank</th><th class="num">Full corrective</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </section>
+
+      <div class="grid two">
+        <section class="panel">
+          <header><h2>Intent classifier</h2><span class="tag neutral" id="intent-meta"></span></header>
+          <div id="intent-summary"></div>
+          <div id="confusion"></div>
+        </section>
+        <section class="panel">
+          <header><h2>Per-intent performance</h2><span class="tag neutral">Held-out test split</span></header>
+          <div class="table-wrap"><table id="intent-table">
+            <thead><tr><th>Intent</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">Support</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </section>
+      </div>
+
+      <div class="grid two">
+        <section class="panel">
+          <header><h2>Security evaluation</h2><span class="tag neutral" id="security-meta"></span></header>
+          <div class="table-wrap"><table id="security-table">
+            <thead><tr><th>Measure</th><th class="num">Value</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </section>
+        <section class="panel">
+          <header><h2>Regression gate</h2><span class="tag neutral" id="regression-meta"></span></header>
+          <div id="regression-summary"></div>
+          <div class="table-wrap scroll-y"><table id="regression-table">
+            <thead><tr><th>Check</th><th>Result</th><th>Kind</th><th>Detail</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <header><h2>Where a simpler pipeline wins</h2></header>
+        <div id="simpler-wins"><p class="fine">No run recorded.</p></div>
+        <p class="fine">Reported because it is measured, not because it is convenient: on this corpus BM25 alone beats the shipped semantic pipeline on several metrics, and the dashboard says so.</p>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent traces | SecureDesk AI</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/traces.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar">
+      <span class="tag" id="who-tag"><span class="dot"></span><span id="who">Signed in</span></span>
+      <span class="spacer"></span>
+      <button type="button" id="refresh" class="secondary small">Refresh</button>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Quality</p>
+          <h1>Agent traces</h1>
+          <p>What the workflow decided for each request: the route it took, the intent and its confidence, what retrieval found and how it ranked, which tool ran, and which stage is the first place to look when an answer is wrong.</p>
+        </div>
+        <span class="sample-flag">Fictional data</span>
+      </div>
+      <div id="role-notice"></div>
+      <div id="banner"></div>
+
+      <section class="panel">
+        <header>
+          <h2>Recent requests</h2>
+          <span class="tag neutral" id="store-tag"></span>
+          <span class="spacer"></span>
+          <form id="filters" class="inline-form">
+            <div class="field"><label for="filter-route">Route</label>
+              <select id="filter-route">
+                <option value="">Any</option>
+                <option value="policy">policy</option><option value="employee">employee</option><option value="rules">rules</option>
+                <option value="action">action</option><option value="blocked">blocked</option><option value="privacy">privacy</option>
+                <option value="out_of_scope">out of scope</option><option value="unanswerable">unanswerable</option>
+                <option value="clarify">clarify</option><option value="escalate">escalate</option><option value="unavailable">unavailable</option>
+              </select></div>
+            <div class="field"><label for="filter-attribution">Attribution</label>
+              <select id="filter-attribution">
+                <option value="">Any</option>
+                <option value="none">none</option>
+                <option value="intent_classification">intent classification</option>
+                <option value="retrieval">retrieval</option>
+                <option value="stale_indexing">stale indexing</option>
+                <option value="reranking">reranking</option>
+                <option value="tool_execution">tool execution</option>
+                <option value="business_rules">business rules</option>
+                <option value="generation">generation</option>
+                <option value="output_validation">output validation</option>
+              </select></div>
+            <button type="submit" class="secondary">Apply</button>
+          </form>
+        </header>
+        <div class="table-wrap"><table id="trace-table">
+          <thead><tr>
+            <th>When</th><th>Request</th><th>Route</th><th>Intent</th><th class="num">Conf.</th>
+            <th>Retrieval</th><th class="num">Docs</th><th class="num">Latency</th><th>Attribution</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="fine">Traces hold identifiers, codes, scores and counts. There is no column for a question, an answer or a retrieved passage, so this view cannot show one.</p>
+      </section>
+
+      <section class="panel" id="detail-panel" hidden>
+        <header><h2 id="detail-title">Trace</h2><span class="tag neutral" id="detail-route"></span></header>
+        <div class="grid two">
+          <div>
+            <h3>Decision</h3>
+            <dl class="kv" id="detail-kv"></dl>
+          </div>
+          <div>
+            <h3>Where to look first</h3>
+            <div id="detail-attribution"></div>
+            <h3>Workflow path</h3>
+            <ol class="timeline" id="detail-timeline"></ol>
+          </div>
+        </div>
+        <h3>Retrieval scores</h3>
+        <div class="table-wrap"><table id="detail-scores">
+          <thead><tr><th>Candidate</th><th class="num">Fused</th><th class="num">Cross-encoder</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <h3>Spans</h3>
+        <div class="table-wrap"><table id="detail-spans">
+          <thead><tr><th>Span</th><th class="num">Duration</th><th>Status</th><th>Attributes</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="fine">Spans are held in memory by the process that served the request. After a restart the summary survives in the trace table and the span timeline does not; this view says so rather than pretending otherwise.</p>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

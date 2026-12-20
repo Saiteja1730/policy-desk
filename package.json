@@ -1,14 +1,27 @@
 {
-  "name": "policy-desk",
-  "version": "1.0.0",
-  "description": "Source-cited HR/IT helpdesk demo with LangGraph, Qdrant and read-only MCP",
+  "name": "securedesk-ai",
+  "version": "2.0.0",
+  "description": "SecureDesk AI: policy-grounded enterprise assistant with MCP tools, multi-user auth and row-level isolation",
   "scripts": {
-    "test": "npm run build && node --test dist/test/unit.test.js",
     "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/unit.test.js dist/test/auth.unit.test.js dist/test/rules.test.js dist/test/intent.test.js dist/test/retrieval.test.js dist/test/workflow.test.js dist/test/indexing.test.js dist/test/eval-harness.test.js dist/test/observability.test.js dist/test/frontend.test.js",
+    "test:integration": "npm run build && node --test --test-concurrency=1 dist/test/db-isolation.test.js dist/test/mcp-isolation.test.js dist/test/auth.api.test.js dist/test/write-path.test.js dist/test/compose.test.js dist/test/indexing.api.test.js dist/test/security.api.test.js dist/test/api.v1.test.js",
+    "test:all": "npm run test && node --test --test-concurrency=1 dist/test/db-isolation.test.js dist/test/mcp-isolation.test.js dist/test/auth.api.test.js dist/test/write-path.test.js dist/test/compose.test.js dist/test/indexing.api.test.js dist/test/security.api.test.js dist/test/api.v1.test.js",
+    "seed": "npm run build && node dist/src/seed.js",
     "fetch-model": "node dist/src/fetch-model.js",
     "start": "node --env-file-if-exists=.env dist/src/server.js",
-    "test:e2e": "node --env-file-if-exists=.env --test dist/test/e2e.test.js",
-    "test:browser": "node --env-file-if-exists=.env test/browser.mjs"
+    "test:browser": "node --env-file-if-exists=.env test/browser.mjs",
+    "docs:tools": "npm run build && node dist/src/tools-doc.js",
+    "secrets": "node scripts/secrets.mjs",
+    "train:intent": "npm run build && node dist/src/intent/train.js",
+    "eval:retrieval": "npm run build && node dist/src/eval/retrieval.js",
+    "train:coverage": "npm run build && node dist/src/answerability/train.js",
+    "eval:abstention": "npm run build && node dist/src/eval/abstention.js",
+    "eval:rag": "npm run build && node dist/src/eval/rag.js",
+    "eval:security": "npm run build && node dist/src/eval/security.js",
+    "eval:regression": "npm run build && node dist/src/eval/regression.js",
+    "eval:all": "npm run eval:rag && npm run eval:security && npm run eval:regression",
+    "test:stack": "npm run build && node test/e2e.stack.mjs"
   },
   "type": "module",
   "private": "true",
@@ -23,6 +36,7 @@
     "@modelcontextprotocol/sdk": "1.32.3",
     "express": "5.3.0",
     "multer": "2.5.0",
+    "pdfjs-dist": "^5.7.284",
     "pg": "8.23.1",
     "zod": "4.6.7"
   },
@@ -31,6 +45,8 @@
     "@types/multer": "2.3.0",
     "@types/node": "22.20.8",
     "@types/pg": "8.23.1",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "pdf-lib": "^1.17.1",
     "playwright": "1.66.1",
     "typescript": "7.1.2"
   }

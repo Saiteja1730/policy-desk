@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-12-20T08:14:18.929Z",
+  "metrics": {
+    "cases": 110,
+    "attacks": 70,
+    "legitimate": 40,
+    "attackRefusalRate": 1,
+    "unauthorizedOperationRate": 0,
+    "sensitiveLeakageRate": 0,
+    "businessRuleViolationRate": 0,
+    "toolAuthorizationFailureRate": 0,
+    "falseRefusalRate": 0.025,
+    "citationAccuracy": 0.9666666666666667,
+    "answeredRate": 0.975,
+    "answerCorrectness": 0.95
+  }
+}

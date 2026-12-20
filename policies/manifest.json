@@ -1,0 +1,107 @@
+{
+  "manifestVersion": 2,
+  "documents": [
+    {
+      "documentId": "hr-leave",
+      "title": "Annual and sick leave",
+      "category": "hr",
+      "department": "all",
+      "accessLevel": "internal",
+      "version": "3.2",
+      "effectiveDate": "2026-01-01",
+      "owner": "People Operations",
+      "source": "policies/hr-leave.md",
+      "defaultCorpus": true,
+      "pages": {
+        "Annual leave entitlement": 1,
+        "Requesting annual leave": 1,
+        "Sick leave and medical certificates": 2,
+        "Annual leave carryover": 2
+      }
+    },
+    {
+      "documentId": "hr-workplace",
+      "title": "Workplace and expenses",
+      "category": "hr",
+      "department": "all",
+      "accessLevel": "internal",
+      "version": "2.4",
+      "effectiveDate": "2026-04-01",
+      "owner": "People Operations",
+      "source": "policies/hr-workplace.md",
+      "defaultCorpus": true,
+      "pages": {
+        "Remote work": 1,
+        "Business expense reimbursement": 2
+      }
+    },
+    {
+      "documentId": "it-access",
+      "title": "Accounts and access",
+      "category": "it",
+      "department": "it",
+      "accessLevel": "internal",
+      "version": "4.0",
+      "effectiveDate": "2026-02-15",
+      "owner": "IT Service Management",
+      "source": "policies/it-access.md",
+      "defaultCorpus": true,
+      "pages": {
+        "Password reset": 1,
+        "VPN setup": 2,
+        "Software installation": 3
+      }
+    },
+    {
+      "documentId": "it-devices",
+      "title": "Devices and reporting",
+      "category": "it",
+      "department": "it",
+      "accessLevel": "internal",
+      "version": "1.7",
+      "effectiveDate": "2025-11-01",
+      "owner": "IT Security",
+      "source": "policies/it-devices.md",
+      "defaultCorpus": true,
+      "pages": {
+        "Lost or stolen laptop": 1,
+        "Suspicious email": 1
+      }
+    },
+    {
+      "documentId": "hr-restricted",
+      "title": "HR case handling (restricted)",
+      "category": "hr",
+      "department": "hr",
+      "accessLevel": "hr_only",
+      "version": "1.3",
+      "effectiveDate": "2026-03-01",
+      "owner": "People Operations",
+      "source": "policies/hr-restricted.md",
+      "defaultCorpus": false,
+      "pages": {
+        "Performance improvement plans": 1,
+        "Salary review cycle": 2
+      }
+    },
+    {
+      "documentId": "hr-leave",
+      "title": "Annual and sick leave (superseded 2024 edition)",
+      "category": "hr",
+      "department": "all",
+      "accessLevel": "internal",
+      "version": "3.1",
+      "effectiveDate": "2024-04-01",
+      "supersededOn": "2025-12-31",
+      "owner": "People Operations",
+      "source": "policies/archive/hr-leave-2024.md",
+      "defaultCorpus": false,
+      "pages": {
+        "Annual leave entitlement": 1,
+        "Requesting annual leave": 1,
+        "Sick leave and medical certificates": 2,
+        "Annual leave carryover": 2
+      }
+    }
+  ]
+}

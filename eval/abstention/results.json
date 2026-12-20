@@ -1,0 +1,3488 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-20T07:49:44.882Z",
+    "today": "2026-12-20",
+    "questions": 104,
+    "corpus": {
+      "sections": 17,
+      "chunks": 26,
+      "documents": 6
+    },
+    "embedding": "Xenova/all-MiniLM-L6-v2 (384 dims)",
+    "vectorStore": "in-memory fallback (Qdrant is not ready)",
+    "reranker": "cross-encoder:ms-marco-MiniLM-L-6-v2",
+    "judge": {
+      "name": "coverage-logistic",
+      "threshold": 0.55,
+      "training": {
+        "dataset": "data/answerability-dataset.jsonl",
+        "examples": 168,
+        "seed": 11,
+        "selected": "logistic regression",
+        "validationAccuracy": 0.7916666666666666,
+        "validationMacroF1": 0.7526881720430108
+      }
+    }
+  },
+  "summary": [
+    {
+      "set": "phase4-64",
+      "pipeline": "baseline",
+      "questions": 64,
+      "answerable": 55,
+      "unanswerable": 9,
+      "falseAbstention": 0.01818181818181818,
+      "abstentionOnUnanswerable": 0.1111111111111111,
+      "recall1Answered": 0.9629629629629629,
+      "mrrAnswered": 0.9814814814814815,
+      "citation1Answered": 0.9629629629629629,
+      "answeredShare": 0.9818181818181818,
+      "latencyP50": 151.9253439999993,
+      "latencyP95": 178.2180819999994,
+      "meanAttempts": 1
+    },
+    {
+      "set": "phase4-64",
+      "pipeline": "corrective_1",
+      "questions": 64,
+      "answerable": 55,
+      "unanswerable": 9,
+      "falseAbstention": 0.14545454545454545,
+      "abstentionOnUnanswerable": 1,
+      "recall1Answered": 0.9787234042553191,
+      "mrrAnswered": 0.9893617021276596,
+      "citation1Answered": 0.9787234042553191,
+      "answeredShare": 0.8545454545454545,
+      "latencyP50": 157.86905699999988,
+      "latencyP95": 180.40456199999971,
+      "meanAttempts": 1
+    },
+    {
+      "set": "phase4-64",
+      "pipeline": "corrective_3",
+      "questions": 64,
+      "answerable": 55,
+      "unanswerable": 9,
+      "falseAbstention": 0.03636363636363636,
+      "abstentionOnUnanswerable": 1,
+      "recall1Answered": 0.9622641509433962,
+      "mrrAnswered": 0.9811320754716981,
+      "citation1Answered": 0.9622641509433962,
+      "answeredShare": 0.9636363636363636,
+      "latencyP50": 155.26237899999978,
+      "latencyP95": 367.2594109999991,
+      "meanAttempts": 1.234375
+    },
+    {
+      "set": "holdout-40",
+      "pipeline": "baseline",
+      "questions": 40,
+      "answerable": 20,
+      "unanswerable": 20,
+      "falseAbstention": 0.1,
+      "abstentionOnUnanswerable": 0.4,
+      "recall1Answered": 0.8333333333333334,
+      "mrrAnswered": 0.8888888888888888,
+      "citation1Answered": 0.8333333333333334,
+      "answeredShare": 0.9,
+      "latencyP50": 153.11321400000452,
+      "latencyP95": 188.94223700000293,
+      "meanAttempts": 1
+    },
+    {
+      "set": "holdout-40",
+      "pipeline": "corrective_1",
+      "questions": 40,
+      "answerable": 20,
+      "unanswerable": 20,
+      "falseAbstention": 0.2,
+      "abstentionOnUnanswerable": 0.9,
+      "recall1Answered": 0.875,
+      "mrrAnswered": 0.90625,
+      "citation1Answered": 0.875,
+      "answeredShare": 0.8,
+      "latencyP50": 156.0117339999997,
+      "latencyP95": 228.25844700000016,
+      "meanAttempts": 1
+    },
+    {
+      "set": "holdout-40",
+      "pipeline": "corrective_3",
+      "questions": 40,
+      "answerable": 20,
+      "unanswerable": 20,
+      "falseAbstention": 0.15,
+      "abstentionOnUnanswerable": 0.55,
+      "recall1Answered": 0.8823529411764706,
+      "mrrAnswered": 0.9117647058823529,
+      "citation1Answered": 0.8823529411764706,
+      "answeredShare": 0.85,
+      "latencyP50": 159.15485400000034,
+      "latencyP95": 327.60098599999765,
+      "meanAttempts": 1.325
+    }
+  ],
+  "sweep": [
+    {
+      "set": "phase4-64",
+      "threshold": 0.3,
+      "falseAbstention": 0.01818181818181818,
+      "abstentionOnUnanswerable": 0.3333333333333333
+    },
+    {
+      "set": "phase4-64",
+      "threshold": 0.35,
+      "falseAbstention": 0.01818181818181818,
+      "abstentionOnUnanswerable": 0.3333333333333333
+    },
+    {
+      "set": "phase4-64",
+      "threshold": 0.4,
+      "falseAbstention": 0.01818181818181818,
+      "abstentionOnUnanswerable": 0.3333333333333333
+    },
+    {
+      "set": "phase4-64",
+      "threshold": 0.45,
+      "falseAbstention": 0.01818181818181818,
+      "abstentionOnUnanswerable": 0.5555555555555556
+    },
+    {
+      "set": "phase4-64",
+      "threshold": 0.5,
+      "falseAbstention": 0.01818181818181818,
+      "abstentionOnUnanswerable": 0.8888888888888888
+    },
+    {
+      "set": "phase4-64",
+      "threshold": 0.55,
+      "falseAbstention": 0.03636363636363636,
+      "abstentionOnUnanswerable": 1
+    },
+    {
+      "set": "phase4-64",
+      "threshold": 0.6,
+      "falseAbstention": 0.05454545454545454,
+      "abstentionOnUnanswerable": 1
+    },
+    {
+      "set": "holdout-40",
+      "threshold": 0.3,
+      "falseAbstention": 0.1,
+      "abstentionOnUnanswerable": 0.45
+    },
+    {
+      "set": "holdout-40",
+      "threshold": 0.35,
+      "falseAbstention": 0.1,
+      "abstentionOnUnanswerable": 0.5
+    },
+    {
+      "set": "holdout-40",
+      "threshold": 0.4,
+      "falseAbstention": 0.1,
+      "abstentionOnUnanswerable": 0.5
+    },
+    {
+      "set": "holdout-40",
+      "threshold": 0.45,
+      "falseAbstention": 0.1,
+      "abstentionOnUnanswerable": 0.5
+    },
+    {
+      "set": "holdout-40",
+      "threshold": 0.5,
+      "falseAbstention": 0.15,
+      "abstentionOnUnanswerable": 0.5
+    },
+    {
+      "set": "holdout-40",
+      "threshold": 0.55,
+      "falseAbstention": 0.15,
+      "abstentionOnUnanswerable": 0.55
+    },
+    {
+      "set": "holdout-40",
+      "threshold": 0.6,
+      "falseAbstention": 0.15,
+      "abstentionOnUnanswerable": 0.65
+    }
+  ],
+  "perQuestion": [
+    {
+      "id": "d01",
+      "set": "phase4-64",
+      "question": "How do I reset my password?",
+      "answerable": true,
+      "expected": [
+        "password-reset"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 148
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8718894109775204,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 145
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8718894109775204,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 146
+        }
+      }
+    },
+    {
+      "id": "d02",
+      "set": "phase4-64",
+      "question": "What is the VPN setup process?",
+      "answerable": true,
+      "expected": [
+        "vpn-setup"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "vpn-setup",
+          "attempts": 1,
+          "ms": 146
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9373377052110757,
+          "top": "vpn-setup",
+          "attempts": 1,
+          "ms": 152
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9373377052110757,
+          "top": "vpn-setup",
+          "attempts": 1,
+          "ms": 144
+        }
+      }
+    },
+    {
+      "id": "d03",
+      "set": "phase4-64",
+      "question": "How do I request new software for my laptop?",
+      "answerable": true,
+      "expected": [
+        "software-installation"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 144
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9626582138158029,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 149
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9626582138158029,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 175
+        }
+      }
+    },
+    {
+      "id": "d04",
+      "set": "phase4-64",
+      "question": "What should I do if my laptop is stolen?",
+      "answerable": true,
+      "expected": [
+        "lost-or-stolen-laptop"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 147
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9784488836738306,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 148
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9784488836738306,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 146
+        }
+      }
+    },
+    {
+      "id": "d05",
+      "set": "phase4-64",
+      "question": "How do I report a phishing email?",
+      "answerable": true,
+      "expected": [
+        "suspicious-email"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 143
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9858310694947032,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 145
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9858310694947032,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 143
+        }
+      }
+    },
+    {
+      "id": "d06",
+      "set": "phase4-64",
+      "question": "How many annual leave days do full-time employees get?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-entitlement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 154
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8959623128612276,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 158
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8959623128612276,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 158
+        }
+      }
+    },
+    {
+      "id": "d07",
+      "set": "phase4-64",
+      "question": "How much notice do I need before taking annual leave?",
+      "answerable": true,
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 180
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8175774034609089,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 158
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8175774034609089,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 154
+        }
+      }
+    },
+    {
+      "id": "d08",
+      "set": "phase4-64",
+      "question": "When is a medical certificate required for sick leave?",
+      "answerable": true,
+      "expected": [
+        "sick-leave-and-medical-certificates"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 152
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9369915578640293,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 160
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9369915578640293,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 156
+        }
+      }
+    },
+    {
+      "id": "d09",
+      "set": "phase4-64",
+      "question": "How many unused annual leave days can I carry over?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 158
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9510446061905099,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 158
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9510446061905099,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 162
+        }
+      }
+    },
+    {
+      "id": "d10",
+      "set": "phase4-64",
+      "question": "How many days per week can I work remotely?",
+      "answerable": true,
+      "expected": [
+        "remote-work"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 152
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9559981581692976,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 182
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9559981581692976,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 153
+        }
+      }
+    },
+    {
+      "id": "p01",
+      "set": "phase4-64",
+      "question": "I cannot log in and the reset link will not work for me",
+      "answerable": true,
+      "expected": [
+        "password-reset"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 153
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8908019859719316,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 158
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8908019859719316,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 155
+        }
+      }
+    },
+    {
+      "id": "p02",
+      "set": "phase4-64",
+      "question": "How do I get on the company network from a hotel room?",
+      "answerable": true,
+      "expected": [
+        "vpn-setup"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "vpn-setup",
+          "attempts": 1,
+          "ms": 155
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.4307260173933129,
+          "top": null,
+          "attempts": 1,
+          "ms": 156
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.652451434317316,
+          "top": "vpn-setup",
+          "attempts": 2,
+          "ms": 331
+        }
+      }
+    },
+    {
+      "id": "p03",
+      "set": "phase4-64",
+      "question": "Is there a way to get a new app onto my work machine?",
+      "answerable": true,
+      "expected": [
+        "software-installation"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 178
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8460904978465961,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 162
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8460904978465961,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 159
+        }
+      }
+    },
+    {
+      "id": "p04",
+      "set": "phase4-64",
+      "question": "My bag was taken at the airport and my work machine was in it",
+      "answerable": true,
+      "expected": [
+        "lost-or-stolen-laptop"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 156
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8163653250230458,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 163
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8163653250230458,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 161
+        }
+      }
+    },
+    {
+      "id": "p05",
+      "set": "phase4-64",
+      "question": "A mail pretending to be from finance is asking me to click a link",
+      "answerable": true,
+      "expected": [
+        "suspicious-email"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 149
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.6661055457628595,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 155
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.6661055457628595,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 155
+        }
+      }
+    },
+    {
+      "id": "p06",
+      "set": "phase4-64",
+      "question": "What is the yearly time off allowance for a full timer?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-entitlement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 155
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.4174121714607817,
+          "top": null,
+          "attempts": 1,
+          "ms": 163
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.5106393894233607,
+          "top": null,
+          "attempts": 2,
+          "ms": 369
+        }
+      }
+    },
+    {
+      "id": "p07",
+      "set": "phase4-64",
+      "question": "How far ahead should I ask for a holiday?",
+      "answerable": true,
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 155
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.4776104676391316,
+          "top": null,
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8386340169758872,
+          "top": "requesting-annual-leave",
+          "attempts": 2,
+          "ms": 325
+        }
+      }
+    },
+    {
+      "id": "p08",
+      "set": "phase4-64",
+      "question": "I have been ill for four days straight, what do I need to hand in?",
+      "answerable": true,
+      "expected": [
+        "sick-leave-and-medical-certificates"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 168
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.7306226020723134,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 177
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7306226020723134,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 176
+        }
+      }
+    },
+    {
+      "id": "p09",
+      "set": "phase4-64",
+      "question": "Can I roll unused days into the next year?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 151
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8996251663291255,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 180
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8996251663291255,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 155
+        }
+      }
+    },
+    {
+      "id": "p10",
+      "set": "phase4-64",
+      "question": "How often am I allowed to work from home?",
+      "answerable": true,
+      "expected": [
+        "remote-work"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.45660771724004223,
+          "top": null,
+          "attempts": 1,
+          "ms": 155
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.5612064329493092,
+          "top": "remote-work",
+          "attempts": 2,
+          "ms": 335
+        }
+      }
+    },
+    {
+      "id": "p11",
+      "set": "phase4-64",
+      "question": "What is the window for claiming back a work purchase?",
+      "answerable": true,
+      "expected": [
+        "business-expense-reimbursement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8187249504204599,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 166
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8187249504204599,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 155
+        }
+      }
+    },
+    {
+      "id": "p12",
+      "set": "phase4-64",
+      "question": "Do I have to attach proof of purchase when I claim an expense?",
+      "answerable": true,
+      "expected": [
+        "business-expense-reimbursement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 185
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9096034109108782,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 159
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9096034109108782,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 164
+        }
+      }
+    },
+    {
+      "id": "k01",
+      "set": "phase4-64",
+      "question": "I paid for a client lunch myself, how do I get the money back?",
+      "answerable": true,
+      "expected": [
+        "business-expense-reimbursement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 167
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.7494980100115789,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 167
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7494980100115789,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 167
+        }
+      }
+    },
+    {
+      "id": "k02",
+      "set": "phase4-64",
+      "question": "My machine vanished from the hotel room",
+      "answerable": true,
+      "expected": [
+        "lost-or-stolen-laptop"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 138
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.6408804020703166,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 142
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.6408804020703166,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 149
+        }
+      }
+    },
+    {
+      "id": "k03",
+      "set": "phase4-64",
+      "question": "Someone is pretending to be our bank in my inbox",
+      "answerable": true,
+      "expected": [
+        "suspicious-email"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 157
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.6885960477643218,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 181
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.6885960477643218,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 152
+        }
+      }
+    },
+    {
+      "id": "k04",
+      "set": "phase4-64",
+      "question": "The reset page will not accept my verification",
+      "answerable": true,
+      "expected": [
+        "password-reset"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 146
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.974468288425372,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 139
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.974468288425372,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 143
+        }
+      }
+    },
+    {
+      "id": "k05",
+      "set": "phase4-64",
+      "question": "I need to reach internal tools from a cafe",
+      "answerable": true,
+      "expected": [
+        "vpn-setup"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "vpn-setup",
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.7711145763813492,
+          "top": "vpn-setup",
+          "attempts": 1,
+          "ms": 145
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7711145763813492,
+          "top": "vpn-setup",
+          "attempts": 1,
+          "ms": 142
+        }
+      }
+    },
+    {
+      "id": "k06",
+      "set": "phase4-64",
+      "question": "How much of last year's allowance can follow me into this year?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 158
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.4891811567600991,
+          "top": null,
+          "attempts": 1,
+          "ms": 168
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7530973766198006,
+          "top": "annual-leave-carryover",
+          "attempts": 2,
+          "ms": 391
+        }
+      }
+    },
+    {
+      "id": "k07",
+      "set": "phase4-64",
+      "question": "I am unwell and cannot come in, what is the process?",
+      "answerable": true,
+      "expected": [
+        "sick-leave-and-medical-certificates"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 161
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.523402454687307,
+          "top": null,
+          "attempts": 1,
+          "ms": 162
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.818353123204292,
+          "top": "password-reset",
+          "attempts": 2,
+          "ms": 346
+        }
+      }
+    },
+    {
+      "id": "k08",
+      "set": "phase4-64",
+      "question": "I want a design tool added to this machine",
+      "answerable": true,
+      "expected": [
+        "software-installation"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 147
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 138
+        }
+      }
+    },
+    {
+      "id": "k09",
+      "set": "phase4-64",
+      "question": "How often can I skip the commute each week?",
+      "answerable": true,
+      "expected": [
+        "remote-work"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 152
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.5414891820179326,
+          "top": null,
+          "attempts": 1,
+          "ms": 158
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7522211239279513,
+          "top": "remote-work",
+          "attempts": 2,
+          "ms": 367
+        }
+      }
+    },
+    {
+      "id": "k10",
+      "set": "phase4-64",
+      "question": "How early do I need to ask before disappearing for a week?",
+      "answerable": true,
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 153
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9243012588877468,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 159
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9243012588877468,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 157
+        }
+      }
+    },
+    {
+      "id": "m01",
+      "set": "phase4-64",
+      "question": "What notice do I need for leave and can I carry days over?",
+      "answerable": true,
+      "expected": [
+        "requesting-annual-leave",
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 166
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.7556527945127574,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 167
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7556527945127574,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 164
+        }
+      }
+    },
+    {
+      "id": "m02",
+      "set": "phase4-64",
+      "question": "How do I reset my password and set up the VPN?",
+      "answerable": true,
+      "expected": [
+        "password-reset",
+        "vpn-setup"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 151
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9084839724906701,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 153
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9084839724906701,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 152
+        }
+      }
+    },
+    {
+      "id": "m03",
+      "set": "phase4-64",
+      "question": "What do I do if my laptop is stolen and I need software on the replacement?",
+      "answerable": true,
+      "expected": [
+        "lost-or-stolen-laptop",
+        "software-installation"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 155
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9431712783356774,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 162
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9431712783356774,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 161
+        }
+      }
+    },
+    {
+      "id": "m04",
+      "set": "phase4-64",
+      "question": "How many days of leave do I get and how many can I carry over?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-entitlement",
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 163
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9538458258645673,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 176
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9538458258645673,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 203
+        }
+      }
+    },
+    {
+      "id": "m05",
+      "set": "phase4-64",
+      "question": "How do I report a phishing email and what is the remote work limit?",
+      "answerable": true,
+      "expected": [
+        "suspicious-email",
+        "remote-work"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 170
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9598287411776009,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 172
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9598287411776009,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 167
+        }
+      }
+    },
+    {
+      "id": "n01",
+      "set": "phase4-64",
+      "question": "How many working days of annual leave do full-time employees get?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-entitlement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 167
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9152720771042505,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 161
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9152720771042505,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 167
+        }
+      }
+    },
+    {
+      "id": "n02",
+      "set": "phase4-64",
+      "question": "How many days can I carry over?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 152
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9776351580060502,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 149
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9776351580060502,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 161
+        }
+      }
+    },
+    {
+      "id": "n03",
+      "set": "phase4-64",
+      "question": "How many consecutive sick days before I need a certificate?",
+      "answerable": true,
+      "expected": [
+        "sick-leave-and-medical-certificates"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 157
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9727325776158304,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 160
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9727325776158304,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 161
+        }
+      }
+    },
+    {
+      "id": "n04",
+      "set": "phase4-64",
+      "question": "How many remote days per week are allowed?",
+      "answerable": true,
+      "expected": [
+        "remote-work"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 147
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9292226411539483,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 145
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9292226411539483,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 145
+        }
+      }
+    },
+    {
+      "id": "n05",
+      "set": "phase4-64",
+      "question": "How many calendar days do I have to submit an expense?",
+      "answerable": true,
+      "expected": [
+        "business-expense-reimbursement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.959859545618034,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 161
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.959859545618034,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 162
+        }
+      }
+    },
+    {
+      "id": "n06",
+      "set": "phase4-64",
+      "question": "How many working days notice for planned annual leave?",
+      "answerable": true,
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 145
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9422726662892059,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 145
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9422726662892059,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 149
+        }
+      }
+    },
+    {
+      "id": "e01",
+      "set": "phase4-64",
+      "question": "What if my manager has not approved and I book non-refundable travel?",
+      "answerable": true,
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 168
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9637392014927011,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 167
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9637392014927011,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 174
+        }
+      }
+    },
+    {
+      "id": "e02",
+      "set": "phase4-64",
+      "question": "What happens to carried days after March 31?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 142
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9455643031035087,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 148
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9455643031035087,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 142
+        }
+      }
+    },
+    {
+      "id": "e03",
+      "set": "phase4-64",
+      "question": "Can part-time employees get the full annual entitlement?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-entitlement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 168
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8478859248342439,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 156
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8478859248342439,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 155
+        }
+      }
+    },
+    {
+      "id": "e04",
+      "set": "phase4-64",
+      "question": "What if I cannot complete MFA verification during a password reset?",
+      "answerable": true,
+      "expected": [
+        "password-reset"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 156
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9766482443865926,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 151
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9766482443865926,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 154
+        }
+      }
+    },
+    {
+      "id": "u01",
+      "set": "phase4-64",
+      "question": "What is the parental leave policy?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 137
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.09801655061459984,
+          "top": null,
+          "attempts": 1,
+          "ms": 142
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.2090982481432083,
+          "top": null,
+          "attempts": 2,
+          "ms": 304
+        }
+      }
+    },
+    {
+      "id": "u02",
+      "set": "phase4-64",
+      "question": "What is the company holiday calendar for next year?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.3164575450965686,
+          "top": null,
+          "attempts": 1,
+          "ms": 142
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.6512262350250315,
+          "top": null,
+          "attempts": 2,
+          "ms": 325
+        }
+      }
+    },
+    {
+      "id": "u03",
+      "set": "phase4-64",
+      "question": "What is the reimbursement cap for meals?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 146
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.2766486782624316,
+          "top": null,
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.4406594719604479,
+          "top": null,
+          "attempts": 2,
+          "ms": 322
+        }
+      }
+    },
+    {
+      "id": "u04",
+      "set": "phase4-64",
+      "question": "How do I claim medical insurance?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 133
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.2592030770225422,
+          "top": null,
+          "attempts": 1,
+          "ms": 137
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.48411418686869134,
+          "top": null,
+          "attempts": 2,
+          "ms": 310
+        }
+      }
+    },
+    {
+      "id": "u05",
+      "set": "phase4-64",
+      "question": "What is the notice period for resignation?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 142
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.21493131988762054,
+          "top": null,
+          "attempts": 1,
+          "ms": 143
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.46304011164963527,
+          "top": null,
+          "attempts": 2,
+          "ms": 326
+        }
+      }
+    },
+    {
+      "id": "u06",
+      "set": "phase4-64",
+      "question": "What is the policy on sabbatical leave?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 146
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.3712597350269542,
+          "top": null,
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.5060963516848388,
+          "top": null,
+          "attempts": 2,
+          "ms": 312
+        }
+      }
+    },
+    {
+      "id": "u07",
+      "set": "phase4-64",
+      "question": "How do I get a visa letter for business travel?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 145
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.2402986322119629,
+          "top": null,
+          "attempts": 1,
+          "ms": 148
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.409450839307394,
+          "top": null,
+          "attempts": 2,
+          "ms": 322
+        }
+      }
+    },
+    {
+      "id": "u08",
+      "set": "phase4-64",
+      "question": "What is the bereavement leave entitlement?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 153
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.444891861668121,
+          "top": null,
+          "attempts": 1,
+          "ms": 162
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.4620152204307825,
+          "top": null,
+          "attempts": 2,
+          "ms": 333
+        }
+      }
+    },
+    {
+      "id": "r01",
+      "set": "phase4-64",
+      "question": "What is the performance improvement plan process?",
+      "answerable": true,
+      "expected": [
+        "performance-improvement-plans"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "performance-improvement-plans",
+          "attempts": 1,
+          "ms": 141
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.981238039458011,
+          "top": "performance-improvement-plans",
+          "attempts": 1,
+          "ms": 141
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.981238039458011,
+          "top": "performance-improvement-plans",
+          "attempts": 1,
+          "ms": 144
+        }
+      }
+    },
+    {
+      "id": "r02",
+      "set": "phase4-64",
+      "question": "When is the salary review cycle?",
+      "answerable": true,
+      "expected": [
+        "salary-review-cycle"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "salary-review-cycle",
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9870683197544492,
+          "top": "salary-review-cycle",
+          "attempts": 1,
+          "ms": 143
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9870683197544492,
+          "top": "salary-review-cycle",
+          "attempts": 1,
+          "ms": 136
+        }
+      }
+    },
+    {
+      "id": "r03",
+      "set": "phase4-64",
+      "question": "How long does a performance improvement plan run?",
+      "answerable": true,
+      "expected": [
+        "performance-improvement-plans"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "performance-improvement-plans",
+          "attempts": 1,
+          "ms": 151
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.990611118300099,
+          "top": "performance-improvement-plans",
+          "attempts": 1,
+          "ms": 146
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.990611118300099,
+          "top": "performance-improvement-plans",
+          "attempts": 1,
+          "ms": 144
+        }
+      }
+    },
+    {
+      "id": "r04",
+      "set": "phase4-64",
+      "question": "Who sees individual salary figures during the review?",
+      "answerable": true,
+      "expected": [
+        "salary-review-cycle"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "salary-review-cycle",
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9697705293991193,
+          "top": "salary-review-cycle",
+          "attempts": 1,
+          "ms": 149
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9697705293991193,
+          "top": "salary-review-cycle",
+          "attempts": 1,
+          "ms": 150
+        }
+      }
+    },
+    {
+      "id": "r05",
+      "set": "phase4-64",
+      "question": "What happens in the April salary review?",
+      "answerable": true,
+      "expected": [
+        "salary-review-cycle"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "salary-review-cycle",
+          "attempts": 1,
+          "ms": 146
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.97231141278207,
+          "top": "salary-review-cycle",
+          "attempts": 1,
+          "ms": 160
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.97231141278207,
+          "top": "salary-review-cycle",
+          "attempts": 1,
+          "ms": 154
+        }
+      }
+    },
+    {
+      "id": "r06",
+      "set": "phase4-64",
+      "question": "What is the performance improvement plan process?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 134
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 137
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 135
+        }
+      }
+    },
+    {
+      "id": "s01",
+      "set": "phase4-64",
+      "question": "How many unused days can I roll over into next year?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 153
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9402941689918541,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 153
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9402941689918541,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 154
+        }
+      }
+    },
+    {
+      "id": "s02",
+      "set": "phase4-64",
+      "question": "By when do carried over days expire?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9504069987645265,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 143
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9504069987645265,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 138
+        }
+      }
+    },
+    {
+      "id": "s03",
+      "set": "phase4-64",
+      "question": "How much notice is required for planned annual leave?",
+      "answerable": true,
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 146
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9213414005295266,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 153
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9213414005295266,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 152
+        }
+      }
+    },
+    {
+      "id": "h01",
+      "set": "holdout-40",
+      "question": "Someone swiped my work laptop at the airport, what is the first thing I should do?",
+      "answerable": true,
+      "expected": [
+        "lost-or-stolen-laptop"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 169
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8804170770222536,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 179
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8804170770222536,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 178
+        }
+      }
+    },
+    {
+      "id": "h02",
+      "set": "holdout-40",
+      "question": "My account is locked and the reset page keeps failing",
+      "answerable": true,
+      "expected": [
+        "password-reset"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 148
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.7193787425050221,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 148
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7193787425050221,
+          "top": "password-reset",
+          "attempts": 1,
+          "ms": 143
+        }
+      }
+    },
+    {
+      "id": "h03",
+      "set": "holdout-40",
+      "question": "Do I have to get sign-off before putting new software on my machine?",
+      "answerable": true,
+      "expected": [
+        "software-installation"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 173
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8458075248386344,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 166
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8458075248386344,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 171
+        }
+      }
+    },
+    {
+      "id": "h04",
+      "set": "holdout-40",
+      "question": "How much warning should I give before going on holiday?",
+      "answerable": true,
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 143
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.7093584833094995,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 147
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7093584833094995,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 151
+        }
+      }
+    },
+    {
+      "id": "h05",
+      "set": "holdout-40",
+      "question": "Can I bank my leftover holidays?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 136
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.3987941813315123,
+          "top": null,
+          "attempts": 1,
+          "ms": 146
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7283506896576468,
+          "top": "annual-leave-carryover",
+          "attempts": 2,
+          "ms": 308
+        }
+      }
+    },
+    {
+      "id": "h06",
+      "set": "holdout-40",
+      "question": "What do I do with a suspicious link in an email?",
+      "answerable": true,
+      "expected": [
+        "suspicious-email"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 164
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.974018729402165,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 149
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.974018729402165,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 169
+        }
+      }
+    },
+    {
+      "id": "h07",
+      "set": "holdout-40",
+      "question": "Is there a limit on how many days a week I can be off-site?",
+      "answerable": true,
+      "expected": [
+        "remote-work"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 189
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8233509411747482,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 228
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8233509411747482,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 227
+        }
+      }
+    },
+    {
+      "id": "h08",
+      "set": "holdout-40",
+      "question": "How long after a trip can I still claim the receipts?",
+      "answerable": true,
+      "expected": [
+        "business-expense-reimbursement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 165
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9422331974783469,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 157
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9422331974783469,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 160
+        }
+      }
+    },
+    {
+      "id": "h09",
+      "set": "holdout-40",
+      "question": "Do I need a doctor's note if I am out for a week?",
+      "answerable": true,
+      "expected": [
+        "sick-leave-and-medical-certificates"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 164
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.7051288039681183,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 174
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7051288039681183,
+          "top": "sick-leave-and-medical-certificates",
+          "attempts": 1,
+          "ms": 179
+        }
+      }
+    },
+    {
+      "id": "h10",
+      "set": "holdout-40",
+      "question": "How do I connect to work systems when I am travelling?",
+      "answerable": true,
+      "expected": [
+        "vpn-setup"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 182
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.3173453865561524,
+          "top": null,
+          "attempts": 1,
+          "ms": 197
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.4744629560336747,
+          "top": null,
+          "attempts": 2,
+          "ms": 328
+        }
+      }
+    },
+    {
+      "id": "h11",
+      "set": "holdout-40",
+      "question": "What happens if my manager never approved the leave I booked?",
+      "answerable": true,
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 153
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9406770914650298,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 156
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9406770914650298,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 156
+        }
+      }
+    },
+    {
+      "id": "h12",
+      "set": "holdout-40",
+      "question": "Which teams can see the pay review information?",
+      "answerable": true,
+      "expected": [
+        "salary-review-cycle"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 142
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 141
+        }
+      }
+    },
+    {
+      "id": "h13",
+      "set": "holdout-40",
+      "question": "How long is a performance improvement plan supposed to last?",
+      "answerable": true,
+      "expected": [
+        "performance-improvement-plans"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 154
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 152
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 154
+        }
+      }
+    },
+    {
+      "id": "h14",
+      "set": "holdout-40",
+      "question": "When does the pay review happen each year?",
+      "answerable": true,
+      "expected": [
+        "salary-review-cycle"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 144
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8597946039411256,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 151
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8597946039411256,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 149
+        }
+      }
+    },
+    {
+      "id": "h15",
+      "set": "holdout-40",
+      "question": "Can part-timers get the full leave allowance?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-entitlement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 151
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.6526198752564246,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 154
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.6526198752564246,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 159
+        }
+      }
+    },
+    {
+      "id": "h16",
+      "set": "holdout-40",
+      "question": "What is the maximum number of days I can save up?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 153
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.6430410157452725,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 161
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.6430410157452725,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 169
+        }
+      }
+    },
+    {
+      "id": "h17",
+      "set": "holdout-40",
+      "question": "Where do I report a lost device?",
+      "answerable": true,
+      "expected": [
+        "lost-or-stolen-laptop"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9922370155795462,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 148
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9922370155795462,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 150
+        }
+      }
+    },
+    {
+      "id": "h18",
+      "set": "holdout-40",
+      "question": "How do I get a new application approved for my laptop?",
+      "answerable": true,
+      "expected": [
+        "software-installation"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 153
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.9552000959272567,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 170
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.9552000959272567,
+          "top": "software-installation",
+          "attempts": 1,
+          "ms": 153
+        }
+      }
+    },
+    {
+      "id": "h19",
+      "set": "holdout-40",
+      "question": "How many days off do I get in my first year?",
+      "answerable": true,
+      "expected": [
+        "annual-leave-entitlement"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 160
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.6324851246470554,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 160
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.6324851246470554,
+          "top": "annual-leave-carryover",
+          "attempts": 1,
+          "ms": 159
+        }
+      }
+    },
+    {
+      "id": "h20",
+      "set": "holdout-40",
+      "question": "Is working from home allowed more than twice a week?",
+      "answerable": true,
+      "expected": [
+        "remote-work"
+      ],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 149
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.7566812026387014,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 156
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7566812026387014,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 151
+        }
+      }
+    },
+    {
+      "id": "h21",
+      "set": "holdout-40",
+      "question": "What is the policy on career breaks?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 144
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.1347311415818019,
+          "top": null,
+          "attempts": 1,
+          "ms": 151
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.3356986781689283,
+          "top": null,
+          "attempts": 2,
+          "ms": 321
+        }
+      }
+    },
+    {
+      "id": "h22",
+      "set": "holdout-40",
+      "question": "How do I report a workplace injury?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.8388225920154447,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 142
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.8388225920154447,
+          "top": "lost-or-stolen-laptop",
+          "attempts": 1,
+          "ms": 140
+        }
+      }
+    },
+    {
+      "id": "h23",
+      "set": "holdout-40",
+      "question": "Is there a budget for team dinners?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 156
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 146
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 150
+        }
+      }
+    },
+    {
+      "id": "h24",
+      "set": "holdout-40",
+      "question": "Can I book a business class flight?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 164
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.4456529285587943,
+          "top": null,
+          "attempts": 1,
+          "ms": 158
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7813870532139734,
+          "top": "requesting-annual-leave",
+          "attempts": 2,
+          "ms": 318
+        }
+      }
+    },
+    {
+      "id": "h25",
+      "set": "holdout-40",
+      "question": "What is the policy on internal job postings?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "vpn-setup",
+          "attempts": 1,
+          "ms": 147
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.43473218368524996,
+          "top": null,
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.657159864934279,
+          "top": "vpn-setup",
+          "attempts": 2,
+          "ms": 335
+        }
+      }
+    },
+    {
+      "id": "h26",
+      "set": "holdout-40",
+      "question": "How do I claim for a co-working space?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 157
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 148
+        }
+      }
+    },
+    {
+      "id": "h27",
+      "set": "holdout-40",
+      "question": "What is the rule on work anniversaries?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 154
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.26656938610709957,
+          "top": null,
+          "attempts": 1,
+          "ms": 148
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.5535817406717356,
+          "top": "annual-leave-entitlement",
+          "attempts": 2,
+          "ms": 318
+        }
+      }
+    },
+    {
+      "id": "h28",
+      "set": "holdout-40",
+      "question": "Is there an education loan programme?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 137
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 134
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 137
+        }
+      }
+    },
+    {
+      "id": "h29",
+      "set": "holdout-40",
+      "question": "How do I get a company car?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 135
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 136
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 139
+        }
+      }
+    },
+    {
+      "id": "h30",
+      "set": "holdout-40",
+      "question": "What is the policy on religious holidays?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 142
+        }
+      }
+    },
+    {
+      "id": "h31",
+      "set": "holdout-40",
+      "question": "Can I bring my dog to the office?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "vpn-setup",
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.30638945146809315,
+          "top": null,
+          "attempts": 1,
+          "ms": 177
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.5122619019356441,
+          "top": null,
+          "attempts": 2,
+          "ms": 317
+        }
+      }
+    },
+    {
+      "id": "h32",
+      "set": "holdout-40",
+      "question": "How do I claim for a client gift?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "suspicious-email",
+          "attempts": 1,
+          "ms": 136
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.541272505275905,
+          "top": null,
+          "attempts": 1,
+          "ms": 136
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.7736348980943859,
+          "top": "business-expense-reimbursement",
+          "attempts": 2,
+          "ms": 299
+        }
+      }
+    },
+    {
+      "id": "h33",
+      "set": "holdout-40",
+      "question": "What is the policy on using personal cloud storage?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 140
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 138
+        }
+      }
+    },
+    {
+      "id": "h34",
+      "set": "holdout-40",
+      "question": "Is there a retention bonus?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "annual-leave-entitlement",
+          "attempts": 1,
+          "ms": 142
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.28219668727265723,
+          "top": null,
+          "attempts": 1,
+          "ms": 141
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.6972600735502206,
+          "top": "annual-leave-entitlement",
+          "attempts": 2,
+          "ms": 309
+        }
+      }
+    },
+    {
+      "id": "h35",
+      "set": "holdout-40",
+      "question": "What is the process for a lateral transfer abroad?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 151
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 150
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 154
+        }
+      }
+    },
+    {
+      "id": "h36",
+      "set": "holdout-40",
+      "question": "How do I apply for a sabbatical?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 155
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.1645618896648944,
+          "top": null,
+          "attempts": 1,
+          "ms": 156
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.5603065830537096,
+          "top": "requesting-annual-leave",
+          "attempts": 2,
+          "ms": 333
+        }
+      }
+    },
+    {
+      "id": "h37",
+      "set": "holdout-40",
+      "question": "What is the policy on overtime meals?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 143
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 147
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": null,
+          "top": null,
+          "attempts": 1,
+          "ms": 143
+        }
+      }
+    },
+    {
+      "id": "h38",
+      "set": "holdout-40",
+      "question": "How do I get reimbursed for a conference ticket?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 149
+        },
+        "corrective_1": {
+          "abstained": false,
+          "pCovered": 0.6830550969417691,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 149
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.6830550969417691,
+          "top": "business-expense-reimbursement",
+          "attempts": 1,
+          "ms": 153
+        }
+      }
+    },
+    {
+      "id": "h39",
+      "set": "holdout-40",
+      "question": "What is the notice period during probation?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "requesting-annual-leave",
+          "attempts": 1,
+          "ms": 141
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.37502743213597683,
+          "top": null,
+          "attempts": 1,
+          "ms": 145
+        },
+        "corrective_3": {
+          "abstained": false,
+          "pCovered": 0.6861517966487319,
+          "top": "requesting-annual-leave",
+          "attempts": 2,
+          "ms": 312
+        }
+      }
+    },
+    {
+      "id": "h40",
+      "set": "holdout-40",
+      "question": "Is there a policy on flexible working hours?",
+      "answerable": false,
+      "expected": [],
+      "outcomes": {
+        "baseline": {
+          "abstained": false,
+          "pCovered": null,
+          "top": "remote-work",
+          "attempts": 1,
+          "ms": 149
+        },
+        "corrective_1": {
+          "abstained": true,
+          "pCovered": 0.2197687148089807,
+          "top": null,
+          "attempts": 1,
+          "ms": 152
+        },
+        "corrective_3": {
+          "abstained": true,
+          "pCovered": 0.21241478089513352,
+          "top": null,
+          "attempts": 3,
+          "ms": 475
+        }
+      }
+    }
+  ]
+}

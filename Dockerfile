@@ -26,4 +26,6 @@ COPY public ./public
 COPY policies ./policies
 USER node
 EXPOSE 3000
-CMD ["node", "dist/src/server.js"]
+# Seed the demo credentials (idempotent) and then serve. The schema itself is applied by the
+# postgres service on first boot, not by this container.
+CMD ["sh", "-c", "node dist/src/seed.js && node dist/src/server.js"]

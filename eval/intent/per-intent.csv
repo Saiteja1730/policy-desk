@@ -1,0 +1,10 @@
+intent,precision,recall,f1,support
+hr_policy,1,0.8571,0.9231,7
+it_policy,1,1,1,7
+personal_leave,0.8333,0.8333,0.8333,6
+payroll,0.8571,1,0.9231,6
+it_ticket_request,1,1,1,6
+leave_application,0.8333,0.8333,0.8333,6
+greeting,1,1,1,4
+unauthorized_access,0.8333,0.8333,0.8333,6
+suspicious_or_unrelated,1,1,1,6

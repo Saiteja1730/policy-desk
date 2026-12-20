@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My workspace | SecureDesk AI</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/dashboard.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar">
+      <span class="tag" id="who-tag"><span class="dot"></span><span id="who">Signed in</span></span>
+      <span class="spacer"></span>
+      <a class="tag info" href="/">Ask the helpdesk →</a>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Employee dashboard</p>
+          <h1 id="greeting">My workspace</h1>
+          <p id="subtitle" class="muted">Your own records, read through the tool service with your session's identity. Nothing here is visible to another employee.</p>
+        </div>
+        <span class="sample-flag">Fictional data</span>
+      </div>
+
+      <div class="grid four" id="stats"></div>
+
+      <div class="grid two">
+        <section class="panel">
+          <header><h2>Leave history</h2><span class="tag neutral" id="leave-count"></span></header>
+          <div class="table-wrap"><table id="leave-table">
+            <thead><tr><th>Type</th><th>From</th><th>To</th><th>Status</th><th class="num">Days</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="fine" id="leave-note"></p>
+        </section>
+
+        <section class="panel">
+          <header><h2>IT tickets</h2><span class="tag neutral" id="ticket-count"></span></header>
+          <div class="table-wrap"><table id="ticket-table">
+            <thead><tr><th>Subject</th><th>Category</th><th>Status</th><th>Opened</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="fine" id="ticket-note"></p>
+        </section>
+      </div>
+
+      <div class="grid two">
+        <section class="panel">
+          <header><h2>Company holidays</h2><span class="tag neutral">This year</span></header>
+          <div class="table-wrap"><table id="holiday-table">
+            <thead><tr><th>Date</th><th>Holiday</th><th>Region</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="fine">Used by the leave rules to count working days, so a request that spans a holiday is not over-counted.</p>
+        </section>
+
+        <section class="panel">
+          <header><h2>Policies that apply to you</h2><span class="tag neutral" id="policy-count"></span></header>
+          <div class="table-wrap"><table id="policy-table">
+            <thead><tr><th>Document</th><th>Section</th><th>Version</th><th>Effective</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+          <p class="fine">Only sections your role may read are listed; the filter runs on the server, before anything is returned.</p>
+        </section>
+      </div>
+
+      <section class="panel">
+        <header><h2>Payslip summary</h2><span class="tag neutral" id="payslip-count"></span></header>
+        <div class="table-wrap"><table id="payslip-table">
+          <thead><tr><th>Period</th><th class="num">Gross</th><th class="num">Net</th><th>Currency</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="fine">Amounts are fictional and read from your own record through the MCP tool service. The assistant cannot change them.</p>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

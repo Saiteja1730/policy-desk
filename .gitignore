@@ -5,4 +5,12 @@ node_modules/
 dist/
 *.log
 .DS_Store
-models/
+# The ONNX weights are downloaded, never committed. The trained classifiers are small,
+# reproducible artefacts and are committed so CI can run the intent router and the
+# answerability judge without training first (npm run train:intent / train:coverage).
+models/*
+!models/intent/
+!models/coverage/
+
+# Qdrant leaves this marker when it initialises a storage directory in the working tree
+.qdrant-initialized

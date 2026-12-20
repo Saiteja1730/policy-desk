@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy administration | SecureDesk AI</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/admin.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar">
+      <span class="tag" id="who-tag"><span class="dot"></span><span id="who">Signed in</span></span>
+      <span class="spacer"></span>
+      <button type="button" id="refresh" class="secondary small">Refresh</button>
+    </header>
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Administration</p>
+          <h1>Policy documents and indexing</h1>
+          <p>A policy edit becomes visible only when a fully indexed version is activated. Until then the active version keeps answering, and a partially indexed upload cannot become the source of truth.</p>
+        </div>
+        <span class="sample-flag">Fictional data</span>
+      </div>
+      <div id="role-notice"></div>
+
+      <div class="grid four" id="status-cards"></div>
+
+      <section class="panel" id="workflow-panel">
+        <header><h2>Workflow configuration</h2><span class="tag neutral">Read from the running process</span></header>
+        <dl class="kv" id="workflow-kv"></dl>
+        <div class="actions">
+          <button type="button" id="reindex" class="secondary">Queue a full reindex</button>
+          <button type="button" id="flush" class="secondary">Flush the retrieval cache</button>
+          <span id="admin-status" class="status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="fine">Both actions are idempotent and audited. A reindex at the same corpus epoch queues each active version once; a flush only drops cached retrieval results and changes no source of truth.</p>
+      </section>
+
+      <section class="panel">
+        <header><h2>Documents</h2><span class="tag neutral" id="doc-count"></span></header>
+        <div class="table-wrap"><table id="doc-table">
+          <thead><tr><th>Document</th><th>Title</th><th>Access</th><th>Active version</th><th>State</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="fine">Click a document to see its versions, their indexing state and what can be activated.</p>
+      </section>
+
+      <div class="grid two">
+        <section class="panel">
+          <header><h2>Versions</h2><span class="tag neutral" id="version-doc"></span></header>
+          <div id="versions"><p class="empty">Select a document above.</p></div>
+        </section>
+
+        <section class="panel">
+          <header><h2>Upload a new version</h2></header>
+          <form id="upload-form">
+            <div class="field"><label for="up-doc">Document id</label><input id="up-doc" type="text" required pattern="[a-z0-9-]{3,40}" placeholder="hr-leave"></div>
+            <div class="field"><label for="up-title">Title</label><input id="up-title" type="text" required maxlength="120" placeholder="Annual and sick leave"></div>
+            <div class="row">
+              <div class="field"><label for="up-version">Version</label><input id="up-version" type="text" required pattern="[0-9]+\.[0-9]+" placeholder="3.2"></div>
+              <div class="field"><label for="up-effective">Effective date</label><input id="up-effective" type="date" required></div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="up-category">Category</label>
+                <select id="up-category"><option value="hr">HR</option><option value="it">IT</option><option value="payroll">Payroll</option><option value="finance">Finance</option><option value="security">Security</option></select></div>
+              <div class="field"><label for="up-access">Access level</label>
+                <select id="up-access"><option value="internal">Internal</option><option value="hr_only">HR only</option><option value="it_only">IT only</option></select></div>
+            </div>
+            <div class="field"><label for="up-file">Markdown or PDF</label><input id="up-file" type="file" accept=".md,.markdown,.pdf" required></div>
+            <button type="submit" class="primary">Upload and queue indexing</button>
+            <p id="upload-status" class="status" role="status" aria-live="polite"></p>
+          </form>
+          <p class="fine">Uploading never changes an answer. The new version is parsed, hashed and indexed in the background; an administrator activates it once the index is proven complete.</p>
+        </section>
+      </div>
+
+      <section class="panel">
+        <header><h2>Indexing jobs</h2><span class="tag neutral" id="job-count"></span></header>
+        <div class="table-wrap"><table id="job-table">
+          <thead><tr><th>Document</th><th>Kind</th><th>Status</th><th class="num">Attempts</th><th>Last error</th><th>Updated</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="fine">A failed job keeps its error and can be retried. The queue is a Redis list for dispatch and a PostgreSQL row for truth, so a restart resumes rather than loses.</p>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>
