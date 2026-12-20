@@ -41,6 +41,9 @@ before(async () => {
       LOGIN_WINDOW_MINUTES: '15',
       API_RATE_LIMIT_PER_MINUTE: '60',
       QDRANT_URL: 'http://127.0.0.1:1',
+      REDIS_URL: 'redis://127.0.0.1:1',
+      RETRIEVAL_CACHE_ENABLED: 'true',
+      INDEX_WORKER_ENABLED: 'true',
     },
   });
 }, { timeout: 120_000 });
@@ -54,7 +57,7 @@ const REQUIRED_ENV = [
   'NODE_ENV', 'PORT', 'HOST',
   'DATABASE_READ_URL', 'DATABASE_WRITE_URL', 'DATABASE_AUTH_URL', 'DATABASE_AUDIT_URL',
   'SESSION_SECRET', 'MCP_ASSERTION_SECRET',
-  'COOKIE_SECURE', 'QDRANT_URL',
+  'COOKIE_SECURE', 'QDRANT_URL', 'REDIS_URL', 'RETRIEVAL_CACHE_ENABLED', 'INDEX_WORKER_ENABLED',
 ];
 
 void test('the compose file carries every variable the application requires, and no single DATABASE_URL', async () => {
@@ -73,7 +76,7 @@ void test('the compose file carries every variable the application requires, and
 void test('compose applies the Phase 3 schema and seeds before the server starts', async () => {
   const compose = await readFile(join(process.cwd(), 'docker-compose.yml'), 'utf8');
   const initdb = [...compose.matchAll(/\.\/db\/(\S+\.sql):\/docker-entrypoint-initdb\.d\/(\S+):ro/g)].map(match => match[2]);
-  assert.deepEqual(initdb, ['01-002_securedesk.sql', '02-003_phase3.sql'], 'the schema files are mounted in application order');
+  assert.deepEqual(initdb, ['01-002_securedesk.sql', '02-003_phase3.sql', '03-004_phase6.sql'], 'the schema files are mounted in application order');
   assert.match(compose, /command: \['sh', '-c', 'node dist\/src\/seed\.js && node dist\/src\/server\.js'\]/);
 
   const dockerfile = await readFile(join(process.cwd(), 'Dockerfile'), 'utf8');

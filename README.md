@@ -22,7 +22,7 @@ Two things make it different from a chat window over a vector store:
 of this work: what was real, what the README claimed that was not, and what was missing. It is
 worth reading first, because it is the standard the rest of the project is held to.
 
-Implemented and tested as of Phase 3:
+Implemented and tested as of Phase 6:
 
 | Area | What exists |
 | --- | --- |
@@ -35,7 +35,9 @@ Implemented and tested as of Phase 3:
 | Guardrails | Injection and PII patterns, redaction on input and output, scope routing |
 | Workflow | One LangGraph lifecycle with explicit state, bounded correction, evidence validation, a citation validator and a human escalation branch |
 | Abstention | A coverage judge plus structural checks decide whether the library can answer at all; measured before and after in `eval/abstention/` |
-| Tests | 137 checks: 74 unit (rules, graph, intent, retrieval, workflow) and 63 integration (database isolation, the tool authorization matrix, the write path, the audit trail, the deployment contract) |
+| Policy pipeline | Upload, update and retire Markdown and PDF policies; content-hash duplicate detection; incremental chunking and embedding; a Redis-backed queue with retries and dead letters; a version becomes active only after the index is proven complete; the corpus epoch invalidates the retrieval cache |
+| Retrieval cache | Redis, keyed on question, employee scope, corpus epoch and retrieval configuration; exact-key lookups only; personal questions never cached; old epochs deleted on activation |
+| Tests | 172 checks: 91 unit (rules, graph, intent, retrieval, workflow, parsing, cache keys, the vector-store filter, the Redis client) and 81 integration (database isolation, the tool authorization matrix, the write path, the audit trail, the deployment contract, and the Phase 6 pipeline against a real Redis server) |
 
 `docs/phase3-tool-catalogue.md` is generated from the code (`npm run docs:tools`): every tool's
 description, input and output schema, permissions, database operations, error codes and audit
@@ -192,15 +194,18 @@ the dates and the holiday calendar; a caller cannot supply a day count.
 ## Tests
 
 ```sh
-npm test                 # 74 unit checks: rules engine, lifecycle, guardrails, intent, retrieval
-npm run test:integration # 63 checks against a real PostgreSQL cluster and the real MCP process
+npm test                 # 91 unit checks: rules engine, lifecycle, guardrails, intent, retrieval, parsing, cache, Redis
+npm run test:integration # 81 checks against a real PostgreSQL cluster, the real MCP process and Redis
 npm run test:all         # both
 ```
 
 The integration suites start an embedded PostgreSQL, apply the shipping schema files in order,
 seed the credentials, and talk to the real MCP child process over stdio. Nothing is mocked
 except Qdrant and the embedding model, which are replaced with a deterministic section lookup
-so the suites run in seconds.
+so the suites run in seconds. The Phase 6 suite also needs Redis: it uses `REDIS_URL` if set,
+otherwise a `redis-server` binary (`REDIS_SERVER_BIN` or on `PATH`), otherwise the embedded
+RESP server in `test/helpers/redis-embedded.ts`. It has been run against a real
+`redis-server` 7.2.5 and against the embedded one.
 
 - `test/rules.test.ts` - every rule, effective dating, malformed configuration, and a graph
   test proving a rule answer never calls the model.
@@ -220,6 +225,14 @@ so the suites run in seconds.
 - `test/retrieval.test.ts` - chunk invariants and overlap, BM25, RRF, rewriting, compression,
   the authorization filter per role, stale-edition exclusion, replace-versus-fuse reranking,
   and composite abstention.
+- `test/indexing.test.ts` - Markdown and PDF parsing, the validation refusals (injection, PII,
+  duplicate headings, size), content hashing, deterministic point ids, the vector-store filter,
+  the Qdrant request shape, the cache key, cache isolation and invalidation, and the Redis
+  client against an embedded server.
+- `test/indexing.api.test.ts` - the whole Phase 6 path over HTTP and a real database: upload,
+  index, activation, the four ways a partial index is refused, idempotent uploads and re-index,
+  retry and dead-letter behaviour, cache isolation and invalidation, retirement, and the role
+  and category checks on the admin API.
 
 ## Phase 4: intent classification and hybrid retrieval
 
@@ -299,10 +312,31 @@ gets wrong, and states what the correction pass recovered (7 answerable question
 lost (7 unanswerable ones). `maxAttempts` on the corrective retriever is a parameter, so the
 operating point can be moved without touching code.
 
-## What is next (Phase 6)
+## Phase 6: document versions, indexing and the retrieval cache
 
-Document versioning and upload, secure caching, the security evaluation harness, observability,
-and the admin/auditor frontend.
+Policy text now lives in the database as versions, and the vector index is a cache of it. An
+upload is parsed and validated, stored as a `pending` version, and queued on Redis; the worker
+chunks it, reuses embeddings for unchanged text, writes Qdrant points and only marks it
+`indexed` once the vector store reports one point per chunk. Activation is a separate,
+explicit step that re-proves the counts inside the transaction that flips the switch, supersedes
+the old version and bumps the corpus epoch. Every process reloads the corpus from the epoch, so
+the question that used to cite v2.4's "2 days per week" cites v9.1's "4 days per week" after the
+switch - and a superseded chunk is not a candidate, not merely ranked lower.
+
+The retrieval cache sits in front of the corrective retriever. Its key includes the question,
+the employee, their access levels, the corpus epoch and fingerprint, and the retrieval
+configuration; entries are exact-key only, personal questions are never cached, and activating a
+version deletes every entry from an older epoch. `docs/phase6-indexing-and-cache.md` has the
+design, the API, the limits and the tests.
+
+Run against the real stack: the server booted with PostgreSQL, Redis 7.2.5, Qdrant 1.12.4 and
+the real all-MiniLM-L6-v2 model, answered "2 days per week" from v2.4, took an upload of v9.1,
+indexed it in the in-process worker, activated it, and answered "4 days per week" citing v9.1 -
+with the citation label updated in the same reply.
+
+## What is next (Phase 7)
+
+The security evaluation harness, observability, and the admin/auditor frontend.
 
 ## Account provisioning: why there is no sign-up form
 

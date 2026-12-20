@@ -1,6 +1,6 @@
 import type { AddressInfo } from 'node:net';
 import { loadConfig, type Config } from '../../src/config.js';
-import { createApp } from '../../src/app.js';
+import { createApp, type AppDeps } from '../../src/app.js';
 import { makePools, type Pools } from '../../src/db/pool.js';
 import { connectTools, type McpTools } from '../../src/mcp-client.js';
 import type { PolicySearch } from '../../src/search.js';
@@ -40,7 +40,10 @@ export type TestServer = {
   close(): Promise<void>;
 };
 
-export async function startServer(database: TestDatabase, options: { search?: PolicySearch; env?: Record<string, string> } = {}): Promise<TestServer> {
+export async function startServer(
+  database: TestDatabase,
+  options: { search?: PolicySearch; env?: Record<string, string>; deps?: Partial<AppDeps> } = {},
+): Promise<TestServer> {
   const config = loadConfig({
     NODE_ENV: 'test',
     PORT: '0',
@@ -69,6 +72,7 @@ export async function startServer(database: TestDatabase, options: { search?: Po
   const app = createApp({
     config, pools, search: options.search ?? fakeSearch, sections: fixtureSections, tools,
     actions: { pools, tools, confirmationSecret: config.mcpAssertionSecret },
+    ...options.deps,
   });
   const server = app.listen(0, '127.0.0.1');
   await new Promise<void>(resolve => server.once('listening', resolve));
