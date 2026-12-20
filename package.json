@@ -4,9 +4,9 @@
   "description": "SecureDesk AI: policy-grounded enterprise assistant with MCP tools, multi-user auth and row-level isolation",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/test/unit.test.js dist/test/auth.unit.test.js dist/test/rules.test.js dist/test/intent.test.js dist/test/retrieval.test.js dist/test/workflow.test.js dist/test/indexing.test.js",
-    "test:integration": "npm run build && node --test --test-concurrency=1 dist/test/db-isolation.test.js dist/test/mcp-isolation.test.js dist/test/auth.api.test.js dist/test/write-path.test.js dist/test/compose.test.js dist/test/indexing.api.test.js",
-    "test:all": "npm run test && node --test --test-concurrency=1 dist/test/db-isolation.test.js dist/test/mcp-isolation.test.js dist/test/auth.api.test.js dist/test/write-path.test.js dist/test/compose.test.js dist/test/indexing.api.test.js",
+    "test": "npm run build && node --test dist/test/unit.test.js dist/test/auth.unit.test.js dist/test/rules.test.js dist/test/intent.test.js dist/test/retrieval.test.js dist/test/workflow.test.js dist/test/indexing.test.js dist/test/eval-harness.test.js",
+    "test:integration": "npm run build && node --test --test-concurrency=1 dist/test/db-isolation.test.js dist/test/mcp-isolation.test.js dist/test/auth.api.test.js dist/test/write-path.test.js dist/test/compose.test.js dist/test/indexing.api.test.js dist/test/security.api.test.js",
+    "test:all": "npm run test && node --test --test-concurrency=1 dist/test/db-isolation.test.js dist/test/mcp-isolation.test.js dist/test/auth.api.test.js dist/test/write-path.test.js dist/test/compose.test.js dist/test/indexing.api.test.js dist/test/security.api.test.js",
     "seed": "npm run build && node dist/src/seed.js",
     "fetch-model": "node dist/src/fetch-model.js",
     "start": "node --env-file-if-exists=.env dist/src/server.js",
@@ -16,7 +16,11 @@
     "train:intent": "npm run build && node dist/src/intent/train.js",
     "eval:retrieval": "npm run build && node dist/src/eval/retrieval.js",
     "train:coverage": "npm run build && node dist/src/answerability/train.js",
-    "eval:abstention": "npm run build && node dist/src/eval/abstention.js"
+    "eval:abstention": "npm run build && node dist/src/eval/abstention.js",
+    "eval:rag": "npm run build && node dist/src/eval/rag.js",
+    "eval:security": "npm run build && node dist/src/eval/security.js",
+    "eval:regression": "npm run build && node dist/src/eval/regression.js",
+    "eval:all": "npm run eval:rag && npm run eval:security && npm run eval:regression"
   },
   "type": "module",
   "private": "true",

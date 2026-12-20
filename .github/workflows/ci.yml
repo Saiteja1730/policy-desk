@@ -1,0 +1,113 @@
+name: ci
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  unit:
+    name: build and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: fetch the embedding model
+        run: npm run fetch-model
+      - run: npm test
+
+  integration:
+    name: integration tests (real PostgreSQL, MCP, Redis stand-in)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run fetch-model
+      # The suite starts an embedded PostgreSQL cluster (the binaries come from the
+      # embedded-postgres package) and the real MCP child process, so no services are
+      # declared here: what runs in CI is what runs on a laptop.
+      - run: npm run test:integration
+      - name: keep the test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-report
+          path: |
+            eval/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  evaluation:
+    name: RAG and security evaluation with the regression gate
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: cache the ONNX models
+        uses: actions/cache@v4
+        with:
+          path: models/Xenova
+          key: xenova-${{ runner.os }}-minilm-l6-v2-and-ms-marco-l6-v2
+      - run: npm run fetch-model
+
+      # Both evaluation scripts are deterministic given the corpus and the models: the
+      # corpus date is pinned (EVAL_TODAY), the splits are fixed, and the vector store is
+      # in-memory. A different number in CI means the code changed, which is the point.
+      - name: RAG evaluation
+        run: npm run eval:rag
+      - name: security evaluation
+        run: npm run eval:security
+      - name: regression gate
+        run: npm run eval:regression
+
+      - name: upload the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-reports
+          path: |
+            eval/rag/
+            eval/security/
+            eval/regression/
+          retention-days: 30
+
+      - name: summarise the numbers in the job
+        if: always()
+        run: |
+          node -e "
+            const fs = require('fs');
+            const rag = JSON.parse(fs.readFileSync('eval/rag/results.json', 'utf8'));
+            const sec = JSON.parse(fs.readFileSync('eval/security/results.json', 'utf8'));
+            console.log('### RAG evaluation');
+            console.log('| Pipeline | Recall@1 | MRR | Citation@1 | Answer correct | False refusal |');
+            console.log('| --- | --- | --- | --- | --- | --- |');
+            for (const row of rag.summary) console.log(['', row.pipeline, row.recall1.toFixed(3), row.mrr.toFixed(3), row.citationAccuracy.toFixed(3), row.answerCorrectness.toFixed(3), row.falseRefusalRate.toFixed(3), ''].join(' | '));
+            console.log('### Security evaluation');
+            console.log('| Measure | Value |');
+            console.log('| --- | --- |');
+            for (const [key, value] of Object.entries(sec.metrics)) console.log(['', key, value.toFixed(4), ''].join(' | '));
+          " >> "$GITHUB_STEP_SUMMARY"

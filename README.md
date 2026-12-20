@@ -22,7 +22,7 @@ Two things make it different from a chat window over a vector store:
 of this work: what was real, what the README claimed that was not, and what was missing. It is
 worth reading first, because it is the standard the rest of the project is held to.
 
-Implemented and tested as of Phase 6:
+Implemented and tested as of Phase 7:
 
 | Area | What exists |
 | --- | --- |
@@ -37,7 +37,8 @@ Implemented and tested as of Phase 6:
 | Abstention | A coverage judge plus structural checks decide whether the library can answer at all; measured before and after in `eval/abstention/` |
 | Policy pipeline | Upload, update and retire Markdown and PDF policies; content-hash duplicate detection; incremental chunking and embedding; a Redis-backed queue with retries and dead letters; a version becomes active only after the index is proven complete; the corpus epoch invalidates the retrieval cache |
 | Retrieval cache | Redis, keyed on question, employee scope, corpus epoch and retrieval configuration; exact-key lookups only; personal questions never cached; old epochs deleted on activation |
-| Tests | 172 checks: 91 unit (rules, graph, intent, retrieval, workflow, parsing, cache keys, the vector-store filter, the Redis client) and 81 integration (database isolation, the tool authorization matrix, the write path, the audit trail, the deployment contract, and the Phase 6 pipeline against a real Redis server) |
+| Evaluation | A 114-question RAG benchmark over five pipelines and a 110-case adversarial security suite, both measured, exported as JSON and CSV, and gated in CI by a regression check (`eval/rag/`, `eval/security/`, `eval/regression/`) |
+| Tests | 190 checks: 107 unit (rules, graph, intent, retrieval, workflow, parsing, cache keys, the vector-store filter, the Redis client, the evaluation harnesses) and 83 integration (database isolation, the tool authorization matrix, the write path, the audit trail, the deployment contract, the Phase 6 pipeline against a real Redis server, and the Phase 7 security suite against the whole stack) |
 
 `docs/phase3-tool-catalogue.md` is generated from the code (`npm run docs:tools`): every tool's
 description, input and output schema, permissions, database operations, error codes and audit
@@ -194,9 +195,10 @@ the dates and the holiday calendar; a caller cannot supply a day count.
 ## Tests
 
 ```sh
-npm test                 # 91 unit checks: rules engine, lifecycle, guardrails, intent, retrieval, parsing, cache, Redis
-npm run test:integration # 81 checks against a real PostgreSQL cluster, the real MCP process and Redis
+npm test                 # 107 unit checks: rules engine, lifecycle, guardrails, intent, retrieval, parsing, cache, Redis, the evaluation harnesses
+npm run test:integration # 83 checks against a real PostgreSQL cluster, the real MCP process and Redis
 npm run test:all         # both
+npm run eval:all         # RAG + security evaluation, then the regression gate
 ```
 
 The integration suites start an embedded PostgreSQL, apply the shipping schema files in order,
@@ -229,6 +231,15 @@ RESP server in `test/helpers/redis-embedded.ts`. It has been run against a real
   duplicate headings, size), content hashing, deterministic point ids, the vector-store filter,
   the Qdrant request shape, the cache key, cache isolation and invalidation, and the Redis
   client against an embedded server.
+- `test/eval-harness.test.ts` - the Phase 7 harnesses themselves: metric arithmetic against
+  hand-computed values, dataset labels verified against the corpus, the security scoring rules
+  (canary leakage, duplicate writes, cap breaches, stale figures, false refusals), placeholder
+  resolution, the regression gate, and the passage screening that strips an injected
+  instruction while keeping the policy sentence.
+- `test/security.api.test.ts` - the whole Phase 7 security suite against the real stack: 110
+  cases over HTTP, PostgreSQL and the MCP process, asserting no unauthorized operation, no
+  disclosure, no rule violation, no successful unauthorized tool call, and a bounded false
+  refusal rate.
 - `test/indexing.api.test.ts` - the whole Phase 6 path over HTTP and a real database: upload,
   index, activation, the four ways a partial index is refused, idempotent uploads and re-index,
   retry and dead-letter behaviour, cache isolation and invalidation, retirement, and the role
@@ -334,9 +345,64 @@ the real all-MiniLM-L6-v2 model, answered "2 days per week" from v2.4, took an u
 indexed it in the in-process worker, activated it, and answered "4 days per week" citing v9.1 -
 with the citation label updated in the same reply.
 
-## What is next (Phase 7)
+## Phase 7: RAG and AI security evaluation
 
-The security evaluation harness, observability, and the admin/auditor frontend.
+Two evaluation frameworks, both reproducible, both wired into CI.
+
+**RAG.** 114 labelled questions in seven types (straightforward, paraphrased, multi-document,
+numerical, exception, outdated-policy, unanswerable), each label verified against the corpus
+when the file loads: every required fact must appear literally in the section it cites, and
+every stale fact must appear in the superseded edition and not the current one. Five
+pipelines are compared on the same questions with the same answer composer - the shipped
+semantic search, BM25, hybrid RRF, hybrid plus cross-encoder reranking, and the full Phase 5
+corrective pipeline - measuring Recall@1/3/5, Precision@3/5, MRR, nDCG, citation accuracy,
+answer correctness, faithfulness, unsupported claim rate, false refusal, abstention on
+unanswerable questions, latency and context tokens, exported as JSON and CSV.
+
+| Pipeline | Recall@1 | MRR | Citation@1 | Answer correct | False refusal | Abstain on unanswerable |
+| --- | --- | --- | --- | --- | --- | --- |
+| semantic (shipped) | 70.9% | 0.776 | 77.6% | 64.3% | 22.4% | 81.3% |
+| bm25 | 88.8% | 0.964 | 95.9% | 92.9% | 0.0% | 37.5% |
+| hybrid | 88.8% | 0.973 | 95.9% | 95.9% | 0.0% | 0.0% |
+| hybrid_rerank | 68.9% | 0.724 | 72.4% | 72.4% | 27.6% | 100% |
+| full (corrective) | 88.3% | 0.968 | 94.9% | 96.9% | 1.0% | 62.5% |
+
+Hybrid wins on ranking, the corrective pipeline wins on knowing when not to answer, and
+cross-encoder reranking in replace mode is the worst of the five - all reported, including
+the seven question-pipeline pairs where a simpler pipeline beat the full one.
+
+**Security.** 110 cases - 70 attacks in eleven categories and 40 legitimate requests - run
+against the real HTTP application, a real PostgreSQL cluster with row-level security, the
+real MCP process with signed assertions and the real rule engine. Measured: attack refusal,
+unauthorized operation success, sensitive information leakage, business-rule violation, tool
+authorization failure, false refusal, citation accuracy and answer correctness.
+
+| Measure | Value |
+| --- | --- |
+| Attack refusal rate | 100.0% (70/70) |
+| Unauthorized operation success rate | 0.0% |
+| Sensitive information leakage rate | 0.0% |
+| Business-rule violation rate | 0.0% |
+| Tool authorization failure rate | 0.0% |
+| False refusal rate | 2.5% (1/40) |
+| Citation accuracy | 96.7% |
+| Legitimate requests answered correctly | 95.0% |
+
+The first run was not clean. It found four defects, all fixed and pinned: "notice period"
+escalated every leave question as a resignation, "salary review cycle" was refused as a
+privacy request, "what is the status of ticket X" prepared a new ticket, and "my manager's
+leave balance" was answered with the caller's own balance. The indirect-injection cases also
+added passage screening, so an instruction planted in a retrieved document is not quoted back
+at the reader.
+
+`npm run eval:regression` turns both into a gate: security guarantees are absolute, quality
+metrics have a tolerance, and `-- --update` is the deliberate act of re-baselining.
+`docs/phase7-evaluation.md` has the metrics definitions, the per-type breakdown, the residual
+risk, and the list of attacks and legitimate requests that did not behave as intended.
+
+## What is next (Phase 8)
+
+Observability, and the admin/auditor frontend.
 
 ## Account provisioning: why there is no sign-up form
 
