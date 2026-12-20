@@ -16,12 +16,15 @@ import {
   sameOriginOnly, securityHeaders,
 } from './auth/middleware.js';
 import { withIdentity, type Pools } from './db/pool.js';
-import type { Role } from './db/roles.js';
+import type { Identity, Role } from './db/roles.js';
 import { buildAgent } from './graph.js';
 import type { McpTools } from './mcp-client.js';
 import type { PolicySearch } from './search.js';
 import { normalize, redact } from './guardrails.js';
-import type { Reply, Section } from './types.js';
+import { ActionError, confirmAction, getAction, prepareAction, type ActionDeps, type ActionPreview } from './actions/service.js';
+import { answerRuleQuestion } from './rules/answers.js';
+import { toolByName } from './mcp/catalogue.js';
+import type { PendingAction, Reply, Section } from './types.js';
 import type { Voice } from './voice.js';
 
 // A placeholder hash with the current parameters, verified against a random password that
@@ -37,6 +40,8 @@ export type AppDeps = {
   tools: McpTools;
   voice?: Voice;
   generate?: (question: string, section: Section) => Promise<string | undefined>;
+  /** Confirmed write path: prepared actions and the secret their tokens are signed with. */
+  actions: ActionDeps;
 };
 
 const escapeHtml = (value: string): string =>
@@ -88,6 +93,10 @@ export function createApp(deps: AppDeps): express.Express {
   const answer = buildAgent({
     search: deps.search,
     leave: identity => tools.leaveBalance(identity),
+    // Deterministic rule answers: computed from the rule book, never generated.
+    rules: (question, identity) => answerRuleQuestion({ question, identity, pool: pools.read }),
+    // A write request from chat becomes a prepared action, never an effect.
+    propose: async (identity, question) => proposeTicketFromQuestion(deps, identity, question),
     generate: deps.generate,
     onRefusal: (reason, identity) => {
       // The refusal is recorded against the authenticated employee, never against text.
@@ -221,6 +230,7 @@ export function createApp(deps: AppDeps): express.Express {
   app.get('/api/me', requireAuth(), async (req, res) => {
     try {
       const profile = await tools.profile(req.auth!.identity);
+      await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_my_employee_profile' } });
       res.json({ profile });
     } catch { res.status(503).json({ error: 'Your profile is temporarily unavailable.' }); }
   });
@@ -238,13 +248,102 @@ export function createApp(deps: AppDeps): express.Express {
 
   app.get('/api/me/tickets', requireAuth(), async (req, res) => {
     try {
-      res.json({ tickets: await tools.tickets(req.auth!.identity) });
+      const tickets = await tools.tickets(req.auth!.identity);
+      await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_my_it_tickets', rows: tickets.length } });
+      res.json({ tickets });
     } catch { res.status(503).json({ error: 'Your tickets are temporarily unavailable.' }); }
   });
 
   app.get('/api/holidays', requireAuth(), async (req, res) => {
-    try { res.json({ holidays: await tools.holidays(req.auth!.identity) }); }
+    try {
+      const holidays = await tools.holidays(req.auth!.identity);
+      await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_company_holidays', rows: holidays.length } });
+      res.json({ holidays });
+    }
     catch { res.status(503).json({ error: 'The holiday calendar is temporarily unavailable.' }); }
+  });
+
+  app.get('/api/me/leave/history', requireAuth(), async (req, res) => {
+    try {
+      const requests = await tools.leaveHistory(req.auth!.identity);
+      await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_my_leave_history', rows: requests.length } });
+      res.json({ requests });
+    } catch { res.status(503).json({ error: 'Your leave history is temporarily unavailable.' }); }
+  });
+
+  app.get('/api/me/payslips', requireAuth(), async (req, res) => {
+    try {
+      const payslips = await tools.payslips(req.auth!.identity);
+      await audit(req, { event: 'tool_call', outcome: 'allowed', detail: { tool: 'get_my_payslip_summary', rows: payslips.length } });
+      res.json({ payslips });
+    } catch { res.status(503).json({ error: 'Your payslip summary is temporarily unavailable.' }); }
+  });
+
+  app.get('/api/me/tickets/:id', requireAuth(), async (req, res) => {
+    const id = z.uuid().safeParse(req.params.id);
+    if (!id.success) { res.status(400).json({ error: 'That ticket id is not valid.' }); return; }
+    try {
+      res.json({ ticket: await tools.ticketStatus(req.auth!.identity, id.data) });
+    } catch (error) {
+      // Another employee's ticket is reported as not found, exactly like an unknown id.
+      const code = (error as { code?: string }).code;
+      await audit(req, { event: 'tool_call', outcome: code === 'not_found' ? 'denied' : 'failed', detail: { tool: 'get_my_ticket_status', code: code ?? 'error' } });
+      res.status(code === 'not_found' ? 404 : 503).json({ error: code === 'not_found' ? 'No ticket with that id belongs to your account.' : 'That ticket is temporarily unavailable.' });
+    }
+  });
+
+  // ---- confirmed write actions -------------------------------------------
+  // Prepare validates the arguments and the rules and returns a preview. Confirm is the
+  // only path that writes, and it needs the session, the CSRF token and the digest of the
+  // preview that was shown. The model cannot call either of them.
+  const actionInput = z.object({
+    tool: z.string().min(3).max(64),
+    args: z.record(z.string(), z.unknown()).default({}),
+    idempotencyKey: z.string().min(8).max(64).optional(),
+  }).strict();
+
+  const actionFailure = (req: Request, res: Response, error: unknown, event: string): void => {
+    if (error instanceof ActionError) {
+      void audit(req, { event, outcome: error.code === 'forbidden' ? 'denied' : 'failed', detail: { code: error.code } });
+      res.status(error.status).json({ error: error.message, code: error.code, details: error.details });
+      return;
+    }
+    void audit(req, { event, outcome: 'error', detail: { code: 'unexpected' } });
+    res.status(503).json({ error: 'That action could not be completed right now.', code: 'unavailable' });
+  };
+
+  app.post('/api/actions', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), express.json({ limit: '8kb' }), async (req, res) => {
+    const parsed = actionInput.safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'Send a tool name and its arguments.', code: 'invalid_input' }); return; }
+    try {
+      const action = await prepareAction(deps.actions, req.auth!.identity, parsed.data);
+      await audit(req, { event: 'action_prepared', outcome: 'allowed', detail: { tool: action.tool, action_id: action.id } });
+      res.status(201).json({ action });
+    } catch (error) { actionFailure(req, res, error, 'action_prepared'); }
+  });
+
+  app.get('/api/actions/:id', requireAuth(), async (req, res) => {
+    const id = z.uuid().safeParse(req.params.id);
+    if (!id.success) { res.status(400).json({ error: 'That action id is not valid.' }); return; }
+    const action = await getAction(deps.actions, req.auth!.identity, id.data);
+    if (!action) { res.status(404).json({ error: 'That action does not exist for this account.' }); return; }
+    res.json({ action });
+  });
+
+  app.post('/api/actions/:id/confirm', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), express.json({ limit: '2kb' }), async (req, res) => {
+    const id = z.uuid().safeParse(req.params.id);
+    const body = z.object({ digest: z.string().regex(/^[0-9a-f]{64}$/) }).strict().safeParse(req.body);
+    if (!id.success || !body.success) {
+      res.status(400).json({ error: 'Send the digest of the prepared action you confirmed.', code: 'invalid_input' });
+      return;
+    }
+    try {
+      const result = await confirmAction(deps.actions, req.auth!.identity, {
+        actionId: id.data, digest: body.data.digest, sessionId: req.auth!.identity.sessionId,
+      });
+      await audit(req, { event: 'action_confirmed', outcome: 'allowed', detail: { action_id: id.data } });
+      res.json({ result });
+    } catch (error) { actionFailure(req, res, error, 'action_confirmed'); }
   });
 
   // ---- administration, each role gets exactly one door -------------------
@@ -285,7 +384,9 @@ export function createApp(deps: AppDeps): express.Express {
   app.post('/api/chat', requireAuth(), requireCsrf(), rateLimit(chatLimiter, req => req.auth?.identity.sessionId ?? 'anonymous'), express.json({ limit: '4kb' }), async (req, res) => {
     const parsed = input.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: 'Send one nonblank question of at most 500 characters.' }); return; }
-    const result: Reply = await answer(parsed.data.question, req.auth!.identity);
+    const result: Reply = await answer(parsed.data.question, req.auth!.identity, (tool, outcome) => {
+      void audit(req, { event: 'tool_call', outcome, detail: { tool } });
+    });
     await audit(req, { event: 'chat', outcome: 'allowed', detail: { route: result.route } });
     res.json(result);
   });
@@ -298,7 +399,9 @@ export function createApp(deps: AppDeps): express.Express {
     try { parsed = input.safeParse({ question: await voice.transcribe(req.file.buffer, req.file.mimetype) }); }
     catch { res.status(502).json({ error: 'Could not transcribe audio. Try again, switch to browser voice, or type your question.' }); return; }
     if (!parsed.success) { res.status(400).json({ error: 'No usable speech detected. Try a short English question.' }); return; }
-    const result = await answer(parsed.data.question, req.auth!.identity);
+    const result = await answer(parsed.data.question, req.auth!.identity, (tool, outcome) => {
+      void audit(req, { event: 'tool_call', outcome, detail: { tool, route: 'voice' } });
+    });
     let audio: string | undefined;
     try { audio = await voice.speak(result.answer); } catch { /* Browser can speak the same safe text. */ }
     const transcript = result.route === 'blocked' ? '[blocked input]' : redact(parsed.data.question).clean;
@@ -347,3 +450,32 @@ function policyPage(list: Section[]): string {
 }
 
 export type { Response };
+
+/**
+ * Turns a chat request to raise a ticket into a prepared action. The ticket text is the
+ * question the employee typed and the category is inferred from keywords; both are shown in
+ * the preview before anything happens, and the employee can reject them.
+ */
+async function proposeTicketFromQuestion(deps: AppDeps, identity: Identity, question: string): Promise<PendingAction | undefined> {
+  // Leave needs dates the question rarely carries; the form is the honest route for it.
+  if (/\bleave\b|time off|vacation|pto/i.test(question)) return undefined;
+  const category = /\b(?:phish\w*|suspicious|security|breach|malware)\b/i.test(question) ? 'security'
+    : /\b(?:vpn|password|mfa|login|access|permission|account|locked)\b/i.test(question) ? 'access'
+      : /\b(?:laptop|monitor|keyboard|mouse|headset|hardware|printer|charger)\b/i.test(question) ? 'hardware'
+        : /\b(?:install|software|application|licen[cs]e|update|app)\b/i.test(question) ? 'software'
+          : 'other';
+  const subject = question.replace(/\s+/g, ' ').trim().slice(0, 200);
+  try {
+    const action: ActionPreview = await prepareAction(deps.actions, identity, {
+      tool: 'create_it_ticket',
+      args: { subject, body: question.trim(), category },
+    });
+    return {
+      id: action.id, tool: action.tool, summary: action.summary, preview: action.preview,
+      digest: action.digest, expiresAt: action.expiresAt, requiresConfirmation: true,
+    };
+  } catch (error) {
+    if (error instanceof ActionError) return undefined;
+    throw error;
+  }
+}

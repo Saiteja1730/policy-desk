@@ -11,6 +11,9 @@ import { makeVoice } from './voice.js';
 // half-configured instance never accepts a request.
 
 const config = loadConfig();
+for (const warning of config.warnings) {
+  console.warn(JSON.stringify({ level: 'warn', event: 'config_warning', detail: warning }));
+}
 for (const name of config.ephemeralSecrets) {
   console.warn(JSON.stringify({ level: 'warn', event: 'ephemeral_secret', name, detail: 'generated for this process; sessions will not survive a restart' }));
 }
@@ -20,13 +23,22 @@ const pools = makePools(config.database);
 const { sections, collection } = await corpus();
 const search = await qdrantSearch(config.qdrantUrl, collection, sections);
 
-const tools = await connectTools({ databaseReadUrl: config.database.read, assertionSecret: config.mcpAssertionSecret });
+const tools = await connectTools({
+  databaseReadUrl: config.database.read,
+  // Write tools fail closed in the tool service if this is absent; the backend never writes
+  // an employee record directly.
+  databaseWriteUrl: config.database.write,
+  assertionSecret: config.mcpAssertionSecret,
+});
 
 const apiKey = config.openai.apiKey;
 const voice = apiKey ? makeVoice(apiKey) : undefined;
 const generate = apiKey && config.openai.generation ? makeGenerator(apiKey, config.openai.chatModel) : undefined;
 
-const app = createApp({ config, pools, search, sections, tools, voice, generate });
+const app = createApp({
+  config, pools, search, sections, tools, voice, generate,
+  actions: { pools, tools, confirmationSecret: config.mcpAssertionSecret },
+});
 
 const server = app.listen(config.port, config.host, () => {
   console.log(JSON.stringify({ level: 'info', event: 'listening', port: config.port, host: config.host, policies: sections.length, collection }));

@@ -5,8 +5,9 @@ const supportsTts = 'speechSynthesis' in window;
 const hostedAvailable = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 let busy = false, recording = null, recognition = null, displayed = null, player = null;
 const routeLabels = {
-  policy: 'Policy source', employee: 'Employee record', blocked: 'Blocked', privacy: 'Privacy refusal',
-  out_of_scope: 'Outside HR / IT', unanswerable: 'No supporting policy', unavailable: 'Temporarily unavailable',
+  policy: 'Policy source', employee: 'Employee record', rules: 'Policy rule', action: 'Prepared, not submitted',
+  blocked: 'Blocked', privacy: 'Privacy refusal', out_of_scope: 'Outside HR / IT',
+  unanswerable: 'No supporting policy', unavailable: 'Temporarily unavailable',
 };
 const status = text => { $('#status').textContent = text; };
 const busyState = value => {
@@ -54,7 +55,62 @@ function show(result, fromVoice) {
     citations.append(list);
   }
   $('#listen').hidden = !supportsTts && !result.audio;
+  renderPending(result.pendingAction);
   if (fromVoice && $('#auto-speak').checked) void play();
+}
+
+// A prepared action is shown with the exact details that will be submitted. Nothing has
+// been written at this point: the confirm button sends the digest of this preview, and the
+// server refuses a digest that does not match what it stored.
+let pending = null;
+function renderPending(action) {
+  pending = action ?? null;
+  const card = $('#pending');
+  card.hidden = !pending;
+  if (!pending) return;
+  $('#pending-summary').textContent = pending.summary;
+  const list = $('#pending-preview');
+  list.replaceChildren();
+  for (const [key, value] of Object.entries(pending.preview || {})) {
+    const term = document.createElement('dt');
+    term.textContent = key.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
+    const detail = document.createElement('dd');
+    detail.textContent = Array.isArray(value)
+      ? (value.length ? value.map(item => item.message || JSON.stringify(item)).join('; ') : 'None')
+      : value && typeof value === 'object' ? JSON.stringify(value) : String(value);
+    list.append(term, detail);
+  }
+}
+function requestStatus(text) { $('#request-status').textContent = text; }
+async function prepare(tool, args) {
+  requestStatus('Checking the rules…');
+  try {
+    const body = await request('/api/actions', JSON.stringify({ tool, args }), { 'Content-Type': 'application/json' });
+    renderPending(body.action);
+    requestStatus('');
+    $('#response').hidden = false;
+    $('#route').textContent = routeLabels.action;
+    $('#answer').textContent = body.action.summary;
+    $('#citations').replaceChildren();
+    $('#transcript').hidden = true;
+    $('#redacted').hidden = true;
+    $('#pending').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (error) { requestStatus(error.message || 'That request could not be prepared.'); }
+}
+async function confirmPending() {
+  if (!pending) return;
+  requestStatus('Submitting…');
+  try {
+    const body = await request(`/api/actions/${pending.id}/confirm`, JSON.stringify({ digest: pending.digest }), { 'Content-Type': 'application/json' });
+    const result = body.result || {};
+    const outcome = result.ticketId ? `Ticket ${result.ticketId.slice(0, 8)} created (${result.status}).`
+      : result.requestId ? `Leave request ${result.requestId.slice(0, 8)} ${result.status}${result.duplicate ? ' (already submitted)' : ''}.`
+        : 'Done.';
+    requestStatus(outcome);
+    renderPending(null);
+    $('#route').textContent = 'Submitted';
+    $('#answer').textContent = outcome;
+  } catch (error) { requestStatus(error.message || 'That action could not be completed.'); }
 }
 const csrfToken = () => document.cookie.split('; ').find(row => row.startsWith('sd_csrf='))?.slice('sd_csrf='.length) ?? '';
 async function request(path, body, headers) {
@@ -86,6 +142,20 @@ for (const example of document.querySelectorAll('.example')) example.addEventLis
   input.value = example.dataset.question; input.focus();
 });
 $('#listen').addEventListener('click', () => void play());
+$('#confirm').addEventListener('click', () => void confirmPending());
+$('#discard').addEventListener('click', () => { renderPending(null); requestStatus('Discarded. Nothing was submitted.'); });
+$('#leave-form').addEventListener('submit', event => {
+  event.preventDefault();
+  void prepare('submit_leave_request', {
+    leaveType: $('#leave-type').value, startDate: $('#leave-start').value, endDate: $('#leave-end').value,
+  });
+});
+$('#ticket-form').addEventListener('submit', event => {
+  event.preventDefault();
+  void prepare('create_it_ticket', {
+    subject: $('#ticket-subject').value.trim(), body: $('#ticket-body').value.trim(), category: $('#ticket-category').value,
+  });
+});
 function browserVoice() {
   if (recognition) { recognition.stop(); return; }
   if (!recognitionClass) { status('Speech recognition is not supported here. Use Chrome or configure hosted voice.'); return; }

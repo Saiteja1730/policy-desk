@@ -13,7 +13,7 @@
   <section class="intro" aria-labelledby="title">
     <p class="eyebrow">EMPLOYEE SUPPORT</p>
     <h1 id="title">HR &amp; IT helpdesk</h1>
-    <p>Get answers from company policies and check your own demo leave balance. Every policy answer links to the section it came from.</p>
+    <p>Answers from company policies, the numbers from the rules that govern them, and your own records. Requests are prepared for you to check and confirm before anything is submitted.</p>
   </section>
   <div class="columns">
     <section class="panel assistant" aria-label="Ask the helpdesk">
@@ -29,6 +29,13 @@
         <div class="answer-top"><h2 id="answer-heading">Answer</h2><span id="route" class="tag"></span></div>
         <p id="transcript" class="fine" hidden></p><p id="answer"></p><p id="redacted" class="fine" hidden>Personal details were removed.</p>
         <div id="citations"></div><button type="button" id="listen" class="secondary">▶ Play answer</button>
+        <div id="pending" class="pending" hidden aria-labelledby="pending-heading">
+          <p class="eyebrow" id="pending-heading">NOTHING HAS BEEN SUBMITTED</p>
+          <p id="pending-summary"></p>
+          <dl id="pending-preview" class="preview"></dl>
+          <div class="actions"><button type="button" id="confirm" class="primary">Confirm and submit</button><button type="button" id="discard" class="secondary">Discard</button></div>
+          <p class="fine">Confirmation is bound to exactly these details. If anything is wrong, discard and prepare it again.</p>
+        </div>
       </section>
     </section>
     <aside class="panel side" aria-labelledby="examples-heading">
@@ -39,6 +46,23 @@
         <button type="button" class="example" data-question="How many annual leave days do I have left?">How many annual leave days does E102 have left?<span aria-hidden="true">↗</span></button>
       </div>
       <div class="scope"><strong>Demo data only</strong><p>Policy documents and employee records are fictional. You can only see your own record.</p></div>
+      <form id="leave-form" class="mini" aria-labelledby="leave-heading">
+        <p class="eyebrow" id="leave-heading">REQUEST LEAVE</p>
+        <label for="leave-type">Leave type</label>
+        <select id="leave-type"><option value="annual">Annual</option><option value="sick">Sick</option><option value="unpaid">Unpaid</option><option value="compassionate">Compassionate</option></select>
+        <label for="leave-start">Start date</label><input id="leave-start" type="date" required>
+        <label for="leave-end">End date</label><input id="leave-end" type="date" required>
+        <button type="submit" class="primary">Prepare leave request</button>
+      </form>
+      <form id="ticket-form" class="mini" aria-labelledby="ticket-heading">
+        <p class="eyebrow" id="ticket-heading">RAISE AN IT TICKET</p>
+        <label for="ticket-subject">Subject</label><input id="ticket-subject" maxlength="200" minlength="3" required>
+        <label for="ticket-category">Category</label>
+        <select id="ticket-category"><option value="access">Access</option><option value="hardware">Hardware</option><option value="software">Software</option><option value="security">Security</option><option value="other">Other</option></select>
+        <label for="ticket-body">Details</label><textarea id="ticket-body" rows="2" maxlength="4000" required></textarea>
+        <button type="submit" class="primary">Prepare ticket</button>
+      </form>
+      <p id="request-status" class="status" role="status" aria-live="polite"></p>
     </aside>
   </div>
 </main>
