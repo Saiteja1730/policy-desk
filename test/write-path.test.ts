@@ -263,3 +263,30 @@ void test('write proposals are refused when the arguments do not match the tool 
     assert.ok([400, 404].includes(response.status), `${tool} with ${JSON.stringify(args)} must be refused (got ${response.status})`);
   }
 });
+
+void test('every tool call and action decision lands in the append-only audit log', async () => {
+  const rohan = await login('rohan.mehta');
+  const balance = await rohan.request('/api/me/leave');
+  assert.equal(balance.status, 200);
+  const chat = await rohan.request('/api/chat', { method: 'POST', json: { question: 'Please raise a ticket because my laptop fan runs all the time' } });
+  assert.equal(chat.status, 200);
+
+  const owner = await directClient('owner', db);
+  try {
+    const rows = await owner.query<{ event: string; outcome: string; tool: string | null; actor: string | null }>(
+      `SELECT event, outcome, detail->>'tool' AS tool, actor_employee_id AS actor
+         FROM auth.audit_log WHERE actor_employee_id = 'E102' ORDER BY id DESC LIMIT 50`,
+    );
+    assert.ok(rows.rows.some(row => row.event === 'tool_call' && row.tool === 'get_my_leave_balance' && row.outcome === 'allowed'),
+      'a read tool call is audited against the employee who made it');
+    assert.ok(rows.rows.some(row => row.event === 'tool_call' && row.tool === 'prepare_action' && row.outcome === 'allowed'),
+      'a prepared action is audited');
+    assert.ok(rows.rows.some(row => row.event === 'chat'), 'the chat turn itself is audited');
+
+    // The application role cannot rewrite its own history: INSERT and nothing else.
+    const writer = await directClient('write', db);
+    try {
+      await assert.rejects(writer.query('UPDATE auth.audit_log SET outcome = $1', ['denied']), /permission denied/i);
+    } finally { await writer.end(); }
+  } finally { await owner.end(); }
+});

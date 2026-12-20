@@ -33,7 +33,7 @@ Implemented and tested as of Phase 3:
 | Rules | Twelve effective-dated rules, evaluated in code; the model is not on that path |
 | Retrieval | Local all-MiniLM-L6-v2 embeddings, Qdrant, section-level citations, extractive fallback when no model is configured |
 | Guardrails | Injection and PII patterns, redaction on input and output, scope routing |
-| Tests | 99 checks: unit rules and graph, database isolation, the tool authorization matrix, the write path, and the deployment contract |
+| Tests | 100 checks: unit rules and graph, database isolation, the tool authorization matrix, the write path, the audit trail, and the deployment contract |
 
 `docs/phase3-tool-catalogue.md` is generated from the code (`npm run docs:tools`): every tool's
 description, input and output schema, permissions, database operations, error codes and audit
@@ -179,7 +179,7 @@ the dates and the holiday calendar; a caller cannot supply a day count.
 
 ```sh
 npm test                 # 37 unit checks: rules engine, graph routing, guardrails
-npm run test:integration # 62 checks against a real PostgreSQL cluster and the real MCP process
+npm run test:integration # 63 checks against a real PostgreSQL cluster and the real MCP process
 npm run test:all         # both
 ```
 
@@ -195,7 +195,8 @@ so the suites run in seconds.
 - `test/mcp-isolation.test.ts` - the authorization matrix, forged assertions, strict schemas,
   the confirmation binding, replay, and idempotency.
 - `test/write-path.test.ts` - prepare/confirm over HTTP, digest mismatch, CSRF, cross-employee
-  confirmation, expiry, idempotent retries, rule refusals and the chat-to-proposal path.
+  confirmation, expiry, idempotent retries, rule refusals, the chat-to-proposal path, and the
+  audit trail the application can append to but not rewrite.
 - `test/compose.test.ts` - the deployment contract: every required variable, the schema order,
   the seed step, and the app starting under the compose environment.
 - `test/auth.api.test.ts`, `test/auth.unit.test.ts` - sessions, CSRF, RBAC, lockout, hashing.
