@@ -17,7 +17,7 @@ import {
 } from './auth/middleware.js';
 import { withIdentity, type Pools } from './db/pool.js';
 import type { Identity, Role } from './db/roles.js';
-import { buildAgent, type PolicyEvidence } from './graph.js';
+import { buildAgent, type EvidenceBundle, type PolicyEvidence } from './graph.js';
 import type { IntentClassifier } from './intent/router.js';
 import type { McpTools } from './mcp-client.js';
 import type { PolicySearch } from './search.js';
@@ -43,6 +43,10 @@ export type AppDeps = {
   generate?: (question: string, section: Section) => Promise<string | undefined>;
   /** Phase 4: hybrid retrieval and the semantic intent classifier (optional). */
   retrieve?: (question: string, identity: Identity) => Promise<PolicyEvidence[]>;
+  /** Phase 5: corrective retrieval, which reports whether the evidence is sufficient. */
+  retrieveEvidence?: (question: string, identity: Identity) => Promise<EvidenceBundle>;
+  /** Phase 5: structured generation from a local model. Validated before it is used. */
+  generator?: (question: string, passages: readonly { id: string; heading: string; text: string }[]) => Promise<unknown>;
   intent?: IntentClassifier;
   /** Confirmed write path: prepared actions and the secret their tokens are signed with. */
   actions: ActionDeps;
@@ -102,7 +106,9 @@ export function createApp(deps: AppDeps): express.Express {
     // A write request from chat becomes a prepared action, never an effect.
     propose: async (identity, question) => proposeTicketFromQuestion(deps, identity, question),
     generate: deps.generate,
+    generator: deps.generator,
     retrieve: deps.retrieve,
+    retrieveEvidence: deps.retrieveEvidence,
     intent: deps.intent,
     onRefusal: (reason, identity) => {
       // The refusal is recorded against the authenticated employee, never against text.
@@ -399,6 +405,12 @@ export function createApp(deps: AppDeps): express.Express {
       intent: result.trace?.intent ?? null,
       intent_confidence: result.trace?.confidence ?? null,
       retrieval_method: result.trace?.retrieval?.method ?? null,
+      // Phase 5 lifecycle: which steps ran, how many retrievals, and what the evidence check
+      // decided. Codes and counts only - never the question, never the answer.
+      workflow_steps: result.trace?.workflow?.steps.join('>') ?? null,
+      retrievals: result.trace?.workflow?.retrievals ?? null,
+      evidence_sufficient: result.trace?.workflow?.sufficient ?? null,
+      answer_engine: result.trace?.workflow?.engine ?? null,
     } });
     res.json(result);
   });

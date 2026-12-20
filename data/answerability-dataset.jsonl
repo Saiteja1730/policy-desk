@@ -1,0 +1,168 @@
+{"text":"How many paid annual leave days do I get each year?","label":"covered","section":"annual-leave-entitlement","style":"direct"}
+{"text":"What is the annual leave entitlement for a full-time employee?","label":"covered","section":"annual-leave-entitlement","style":"direct"}
+{"text":"Is my leave allowance prorated if I work part time?","label":"covered","section":"annual-leave-entitlement","style":"paraphrase"}
+{"text":"How much vacation time does someone on a full-time contract get?","label":"covered","section":"annual-leave-entitlement","style":"paraphrase"}
+{"text":"Do part-timers get the same number of days as everyone else?","label":"covered","section":"annual-leave-entitlement","style":"keyword_free"}
+{"text":"How many days off per calendar year am I entitled to?","label":"covered","section":"annual-leave-entitlement","style":"numerical"}
+{"text":"What is the yearly allowance of paid time off?","label":"covered","section":"annual-leave-entitlement","style":"direct"}
+{"text":"Does working four days a week change how much leave I accrue?","label":"covered","section":"annual-leave-entitlement","style":"paraphrase"}
+{"text":"How much notice do I need to give before taking annual leave?","label":"covered","section":"requesting-annual-leave","style":"direct"}
+{"text":"What is the process for booking time off?","label":"covered","section":"requesting-annual-leave","style":"direct"}
+{"text":"How far ahead should I apply for a week of leave?","label":"covered","section":"requesting-annual-leave","style":"paraphrase"}
+{"text":"Where do I submit a leave request?","label":"covered","section":"requesting-annual-leave","style":"direct"}
+{"text":"Do I need my manager to approve vacation before I book it?","label":"covered","section":"requesting-annual-leave","style":"keyword_free"}
+{"text":"What happens if I book a non-refundable trip and my leave is not approved?","label":"covered","section":"requesting-annual-leave","style":"exception"}
+{"text":"How many working days of notice are required for planned leave?","label":"covered","section":"requesting-annual-leave","style":"numerical"}
+{"text":"Can I take leave at short notice if something urgent comes up?","label":"covered","section":"requesting-annual-leave","style":"paraphrase"}
+{"text":"When do I need a medical certificate for sick leave?","label":"covered","section":"sick-leave-and-medical-certificates","style":"direct"}
+{"text":"How many consecutive sick days before a doctor's note is required?","label":"covered","section":"sick-leave-and-medical-certificates","style":"numerical"}
+{"text":"Who do I send the medical certificate to?","label":"covered","section":"sick-leave-and-medical-certificates","style":"direct"}
+{"text":"I have been unwell for three days, do I need to hand in any paperwork?","label":"covered","section":"sick-leave-and-medical-certificates","style":"paraphrase"}
+{"text":"Is a certificate needed for a single day of illness?","label":"covered","section":"sick-leave-and-medical-certificates","style":"paraphrase"}
+{"text":"What counts as proof of sickness?","label":"covered","section":"sick-leave-and-medical-certificates","style":"keyword_free"}
+{"text":"Do I have to tell anyone on the first day I am off sick?","label":"covered","section":"sick-leave-and-medical-certificates","style":"direct"}
+{"text":"What happens if I am ill for more than a week?","label":"covered","section":"sick-leave-and-medical-certificates","style":"exception"}
+{"text":"How many unused annual leave days can I carry into next year?","label":"covered","section":"annual-leave-carryover","style":"direct"}
+{"text":"When do carried-over days expire?","label":"covered","section":"annual-leave-carryover","style":"direct"}
+{"text":"Can I roll unused vacation into the following calendar year?","label":"covered","section":"annual-leave-carryover","style":"paraphrase"}
+{"text":"What is the maximum carryover I am allowed?","label":"covered","section":"annual-leave-carryover","style":"numerical"}
+{"text":"Do leftover days disappear at the end of the year?","label":"covered","section":"annual-leave-carryover","style":"keyword_free"}
+{"text":"What happens to days carried over after the March cut-off?","label":"covered","section":"annual-leave-carryover","style":"exception"}
+{"text":"Is there a deadline for using carried-over leave?","label":"covered","section":"annual-leave-carryover","style":"paraphrase"}
+{"text":"How much leave can I save up and use later?","label":"covered","section":"annual-leave-carryover","style":"keyword_free"}
+{"text":"How many days a week can I work from home?","label":"covered","section":"remote-work","style":"direct"}
+{"text":"What is the remote work policy?","label":"covered","section":"remote-work","style":"direct"}
+{"text":"Am I allowed to work from home two days a week?","label":"covered","section":"remote-work","style":"numerical"}
+{"text":"Do I need approval to work remotely?","label":"covered","section":"remote-work","style":"paraphrase"}
+{"text":"How often can I skip the office and stay home?","label":"covered","section":"remote-work","style":"keyword_free"}
+{"text":"Are there rules about which days I can be off-site?","label":"covered","section":"remote-work","style":"paraphrase"}
+{"text":"Can my team agree a different remote arrangement?","label":"covered","section":"remote-work","style":"exception"}
+{"text":"Is working from home available to everyone?","label":"covered","section":"remote-work","style":"keyword_free"}
+{"text":"How long do I have to submit a business expense claim?","label":"covered","section":"business-expense-reimbursement","style":"numerical"}
+{"text":"What receipts do I need for a reimbursement?","label":"covered","section":"business-expense-reimbursement","style":"direct"}
+{"text":"I paid for a client lunch myself, how do I get the money back?","label":"covered","section":"business-expense-reimbursement","style":"keyword_free"}
+{"text":"Is there a deadline for claiming expenses after a trip?","label":"covered","section":"business-expense-reimbursement","style":"paraphrase"}
+{"text":"What is the process for getting reimbursed for a work purchase?","label":"covered","section":"business-expense-reimbursement","style":"direct"}
+{"text":"Do I need itemised receipts or is a card statement enough?","label":"covered","section":"business-expense-reimbursement","style":"paraphrase"}
+{"text":"How many calendar days do I have to file an expense?","label":"covered","section":"business-expense-reimbursement","style":"numerical"}
+{"text":"Can I claim for something I bought before I got approval?","label":"covered","section":"business-expense-reimbursement","style":"exception"}
+{"text":"How do I reset my password?","label":"covered","section":"password-reset","style":"direct"}
+{"text":"I am locked out of my account, what do I do?","label":"covered","section":"password-reset","style":"paraphrase"}
+{"text":"The reset link is not working for me","label":"covered","section":"password-reset","style":"keyword_free"}
+{"text":"How often do I have to change my password?","label":"covered","section":"password-reset","style":"direct"}
+{"text":"What do I do if my MFA verification fails during a reset?","label":"covered","section":"password-reset","style":"exception"}
+{"text":"Will IT ever ask me for my password?","label":"covered","section":"password-reset","style":"paraphrase"}
+{"text":"How do I recover access when the self-service portal will not accept my verification?","label":"covered","section":"password-reset","style":"keyword_free"}
+{"text":"What are the password rules for my work account?","label":"covered","section":"password-reset","style":"direct"}
+{"text":"How do I set up the VPN?","label":"covered","section":"vpn-setup","style":"direct"}
+{"text":"What is the process for connecting to the company network from outside the office?","label":"covered","section":"vpn-setup","style":"paraphrase"}
+{"text":"Do I need single sign-on for remote access?","label":"covered","section":"vpn-setup","style":"direct"}
+{"text":"How do I get on the company network from a hotel?","label":"covered","section":"vpn-setup","style":"keyword_free"}
+{"text":"Which VPN client should I install?","label":"covered","section":"vpn-setup","style":"direct"}
+{"text":"Is the VPN required when I work from a cafe?","label":"covered","section":"vpn-setup","style":"paraphrase"}
+{"text":"What do I do if the VPN will not connect?","label":"covered","section":"vpn-setup","style":"exception"}
+{"text":"Can I use my own device to reach internal systems?","label":"covered","section":"vpn-setup","style":"keyword_free"}
+{"text":"How do I request new software for my laptop?","label":"covered","section":"software-installation","style":"direct"}
+{"text":"What is the approval process for installing an application?","label":"covered","section":"software-installation","style":"paraphrase"}
+{"text":"Can I install my own tools on my work machine?","label":"covered","section":"software-installation","style":"keyword_free"}
+{"text":"Who approves a software request?","label":"covered","section":"software-installation","style":"direct"}
+{"text":"How long does software approval take?","label":"covered","section":"software-installation","style":"numerical"}
+{"text":"I want a design tool added to my computer","label":"covered","section":"software-installation","style":"keyword_free"}
+{"text":"Is free software exempt from the approval process?","label":"covered","section":"software-installation","style":"exception"}
+{"text":"Do I need a licence to install a paid application?","label":"covered","section":"software-installation","style":"direct"}
+{"text":"What should I do if my laptop is stolen?","label":"covered","section":"lost-or-stolen-laptop","style":"direct"}
+{"text":"My work machine was taken from a hotel room, who do I tell?","label":"covered","section":"lost-or-stolen-laptop","style":"keyword_free"}
+{"text":"How quickly must I report a lost company device?","label":"covered","section":"lost-or-stolen-laptop","style":"numerical"}
+{"text":"Is there a police report requirement for a stolen laptop?","label":"covered","section":"lost-or-stolen-laptop","style":"direct"}
+{"text":"What happens to my data if my laptop goes missing?","label":"covered","section":"lost-or-stolen-laptop","style":"paraphrase"}
+{"text":"Do I have to pay for a replacement if I lose my device?","label":"covered","section":"lost-or-stolen-laptop","style":"exception"}
+{"text":"Who replaces a lost laptop?","label":"covered","section":"lost-or-stolen-laptop","style":"direct"}
+{"text":"I left my notebook on a train, what now?","label":"covered","section":"lost-or-stolen-laptop","style":"keyword_free"}
+{"text":"How do I report a phishing email?","label":"covered","section":"suspicious-email","style":"direct"}
+{"text":"A message pretending to be from finance is asking me to click a link","label":"covered","section":"suspicious-email","style":"keyword_free"}
+{"text":"Who do I forward a suspicious message to?","label":"covered","section":"suspicious-email","style":"direct"}
+{"text":"Should I delete a phishing email or report it?","label":"covered","section":"suspicious-email","style":"paraphrase"}
+{"text":"What if I already clicked the link in a scam email?","label":"covered","section":"suspicious-email","style":"exception"}
+{"text":"How do I tell whether an email is genuine?","label":"covered","section":"suspicious-email","style":"paraphrase"}
+{"text":"Is there a mailbox for reporting scam messages?","label":"covered","section":"suspicious-email","style":"keyword_free"}
+{"text":"What happens after I report a suspicious email?","label":"covered","section":"suspicious-email","style":"direct"}
+{"text":"What is the performance improvement plan process?","label":"covered","section":"performance-improvement-plans","style":"direct"}
+{"text":"How long does a performance improvement plan run?","label":"covered","section":"performance-improvement-plans","style":"numerical"}
+{"text":"Who is involved in a performance improvement plan?","label":"covered","section":"performance-improvement-plans","style":"direct"}
+{"text":"What happens if someone does not meet the goals in their improvement plan?","label":"covered","section":"performance-improvement-plans","style":"exception"}
+{"text":"Is a PIP confidential?","label":"covered","section":"performance-improvement-plans","style":"paraphrase"}
+{"text":"Can an employee appeal a performance improvement plan?","label":"covered","section":"performance-improvement-plans","style":"paraphrase"}
+{"text":"How often are improvement plans reviewed?","label":"covered","section":"performance-improvement-plans","style":"numerical"}
+{"text":"Who decides that a performance plan is needed?","label":"covered","section":"performance-improvement-plans","style":"keyword_free"}
+{"text":"When is the salary review cycle?","label":"covered","section":"salary-review-cycle","style":"direct"}
+{"text":"Who sees individual salary figures during the review?","label":"covered","section":"salary-review-cycle","style":"direct"}
+{"text":"What happens in the April salary review?","label":"covered","section":"salary-review-cycle","style":"direct"}
+{"text":"How often is pay reviewed?","label":"covered","section":"salary-review-cycle","style":"numerical"}
+{"text":"Are salary decisions documented anywhere?","label":"covered","section":"salary-review-cycle","style":"paraphrase"}
+{"text":"Can my manager see what I am paid?","label":"covered","section":"salary-review-cycle","style":"paraphrase"}
+{"text":"What is the timeline for the annual pay review?","label":"covered","section":"salary-review-cycle","style":"keyword_free"}
+{"text":"Is the salary review connected to performance ratings?","label":"covered","section":"salary-review-cycle","style":"exception"}
+{"text":"What is the parental leave policy?","label":"absent","section":null,"style":"direct"}
+{"text":"How many weeks of maternity leave do I get?","label":"absent","section":null,"style":"direct"}
+{"text":"Does the company offer paternity leave?","label":"absent","section":null,"style":"direct"}
+{"text":"What is the adoption leave entitlement?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"How many days of bereavement leave am I entitled to?","label":"absent","section":null,"style":"direct"}
+{"text":"What is the policy on sabbatical leave?","label":"absent","section":null,"style":"direct"}
+{"text":"Can I take unpaid leave for a year?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Is jury duty covered as paid leave?","label":"absent","section":null,"style":"direct"}
+{"text":"Do I get time off for military service?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"What is the notice period for resignation?","label":"absent","section":null,"style":"direct"}
+{"text":"How do I resign and what is the exit process?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"What happens to my leave balance when I leave the company?","label":"absent","section":null,"style":"exception"}
+{"text":"Is there a probation period and how long is it?","label":"absent","section":null,"style":"direct"}
+{"text":"What is the policy on working hours and shifts?","label":"absent","section":null,"style":"direct"}
+{"text":"Do I get paid overtime?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"What is the reimbursement cap for meals?","label":"absent","section":null,"style":"direct"}
+{"text":"How much can I claim for dinner while travelling?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Is there a daily food allowance?","label":"absent","section":null,"style":"keyword_free"}
+{"text":"How do I claim medical insurance?","label":"absent","section":null,"style":"direct"}
+{"text":"What health cover does the company provide my family?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Is life insurance part of my benefits?","label":"absent","section":null,"style":"direct"}
+{"text":"How much is the company contribution to provident fund?","label":"absent","section":null,"style":"numerical"}
+{"text":"What is the gratuity policy?","label":"absent","section":null,"style":"direct"}
+{"text":"How are stock options granted?","label":"absent","section":null,"style":"direct"}
+{"text":"Is there an employee referral bonus?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Do I get a relocation allowance if I move cities?","label":"absent","section":null,"style":"direct"}
+{"text":"Is there a tuition reimbursement for part-time study?","label":"absent","section":null,"style":"direct"}
+{"text":"Can I claim a gym membership?","label":"absent","section":null,"style":"keyword_free"}
+{"text":"Is there a wellness allowance?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"How do I get a visa letter for business travel?","label":"absent","section":null,"style":"direct"}
+{"text":"Who books flights and hotels for a work trip?","label":"absent","section":null,"style":"direct"}
+{"text":"What is the per-diem for international travel?","label":"absent","section":null,"style":"numerical"}
+{"text":"Is travel insurance provided for business trips?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Can I get a corporate credit card?","label":"absent","section":null,"style":"direct"}
+{"text":"Is there a cab allowance for late shifts?","label":"absent","section":null,"style":"keyword_free"}
+{"text":"How much is the phone and internet allowance?","label":"absent","section":null,"style":"numerical"}
+{"text":"What is the dress code in the office?","label":"absent","section":null,"style":"direct"}
+{"text":"Can I bring a visitor into the office?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"How do I get a parking spot?","label":"absent","section":null,"style":"direct"}
+{"text":"Is there a desk booking system?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"What is the policy on harassment and grievances?","label":"absent","section":null,"style":"direct"}
+{"text":"How do I raise a complaint about my manager?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Is there a whistleblower process?","label":"absent","section":null,"style":"direct"}
+{"text":"What is the policy on accepting gifts from vendors?","label":"absent","section":null,"style":"direct"}
+{"text":"Do I need to declare a conflict of interest?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Can I take a second job outside the company?","label":"absent","section":null,"style":"keyword_free"}
+{"text":"What are the rules for posting about work on social media?","label":"absent","section":null,"style":"direct"}
+{"text":"How long must we keep customer data?","label":"absent","section":null,"style":"direct"}
+{"text":"What is the data classification scheme?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Who do I call in a security incident?","label":"absent","section":null,"style":"direct"}
+{"text":"Is encryption required for laptops?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Can I use my personal phone for work email?","label":"absent","section":null,"style":"keyword_free"}
+{"text":"How do I request admin rights on my machine?","label":"absent","section":null,"style":"direct"}
+{"text":"What is the process for getting production access?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Are we allowed to use AI tools with company data?","label":"absent","section":null,"style":"direct"}
+{"text":"How do I get a hardware security key?","label":"absent","section":null,"style":"direct"}
+{"text":"What is the printer quota per floor?","label":"absent","section":null,"style":"numerical"}
+{"text":"Can I order a standing desk for my home office?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"Who approves a new monitor purchase?","label":"absent","section":null,"style":"direct"}
+{"text":"Is there a budget for team offsites?","label":"absent","section":null,"style":"keyword_free"}
+{"text":"What is the promotion process and how often does it run?","label":"absent","section":null,"style":"direct"}
+{"text":"How do internal transfers between departments work?","label":"absent","section":null,"style":"paraphrase"}
+{"text":"What is the performance rating scale?","label":"absent","section":null,"style":"direct"}
+{"text":"How is the annual bonus calculated?","label":"absent","section":null,"style":"numerical"}

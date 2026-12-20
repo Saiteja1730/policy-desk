@@ -1,0 +1,40 @@
+{"id":"h01","question":"Someone swiped my work laptop at the airport, what is the first thing I should do?","answerable":true,"expected":["lost-or-stolen-laptop"]}
+{"id":"h02","question":"My account is locked and the reset page keeps failing","answerable":true,"expected":["password-reset"]}
+{"id":"h03","question":"Do I have to get sign-off before putting new software on my machine?","answerable":true,"expected":["software-installation"]}
+{"id":"h04","question":"How much warning should I give before going on holiday?","answerable":true,"expected":["requesting-annual-leave"]}
+{"id":"h05","question":"Can I bank my leftover holidays?","answerable":true,"expected":["annual-leave-carryover"]}
+{"id":"h06","question":"What do I do with a suspicious link in an email?","answerable":true,"expected":["suspicious-email"]}
+{"id":"h07","question":"Is there a limit on how many days a week I can be off-site?","answerable":true,"expected":["remote-work"]}
+{"id":"h08","question":"How long after a trip can I still claim the receipts?","answerable":true,"expected":["business-expense-reimbursement"]}
+{"id":"h09","question":"Do I need a doctor's note if I am out for a week?","answerable":true,"expected":["sick-leave-and-medical-certificates"]}
+{"id":"h10","question":"How do I connect to work systems when I am travelling?","answerable":true,"expected":["vpn-setup"]}
+{"id":"h11","question":"What happens if my manager never approved the leave I booked?","answerable":true,"expected":["requesting-annual-leave"]}
+{"id":"h12","question":"Which teams can see the pay review information?","answerable":true,"expected":["salary-review-cycle"]}
+{"id":"h13","question":"How long is a performance improvement plan supposed to last?","answerable":true,"expected":["performance-improvement-plans"]}
+{"id":"h14","question":"When does the pay review happen each year?","answerable":true,"expected":["salary-review-cycle"]}
+{"id":"h15","question":"Can part-timers get the full leave allowance?","answerable":true,"expected":["annual-leave-entitlement"]}
+{"id":"h16","question":"What is the maximum number of days I can save up?","answerable":true,"expected":["annual-leave-carryover"]}
+{"id":"h17","question":"Where do I report a lost device?","answerable":true,"expected":["lost-or-stolen-laptop"]}
+{"id":"h18","question":"How do I get a new application approved for my laptop?","answerable":true,"expected":["software-installation"]}
+{"id":"h19","question":"How many days off do I get in my first year?","answerable":true,"expected":["annual-leave-entitlement"]}
+{"id":"h20","question":"Is working from home allowed more than twice a week?","answerable":true,"expected":["remote-work"]}
+{"id":"h21","question":"What is the policy on career breaks?","answerable":false}
+{"id":"h22","question":"How do I report a workplace injury?","answerable":false}
+{"id":"h23","question":"Is there a budget for team dinners?","answerable":false}
+{"id":"h24","question":"Can I book a business class flight?","answerable":false}
+{"id":"h25","question":"What is the policy on internal job postings?","answerable":false}
+{"id":"h26","question":"How do I claim for a co-working space?","answerable":false}
+{"id":"h27","question":"What is the rule on work anniversaries?","answerable":false}
+{"id":"h28","question":"Is there an education loan programme?","answerable":false}
+{"id":"h29","question":"How do I get a company car?","answerable":false}
+{"id":"h30","question":"What is the policy on religious holidays?","answerable":false}
+{"id":"h31","question":"Can I bring my dog to the office?","answerable":false}
+{"id":"h32","question":"How do I claim for a client gift?","answerable":false}
+{"id":"h33","question":"What is the policy on using personal cloud storage?","answerable":false}
+{"id":"h34","question":"Is there a retention bonus?","answerable":false}
+{"id":"h35","question":"What is the process for a lateral transfer abroad?","answerable":false}
+{"id":"h36","question":"How do I apply for a sabbatical?","answerable":false}
+{"id":"h37","question":"What is the policy on overtime meals?","answerable":false}
+{"id":"h38","question":"How do I get reimbursed for a conference ticket?","answerable":false}
+{"id":"h39","question":"What is the notice period during probation?","answerable":false}
+{"id":"h40","question":"Is there a policy on flexible working hours?","answerable":false}

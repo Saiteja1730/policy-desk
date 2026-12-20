@@ -5,7 +5,9 @@ export type Route =
   /** The question was understood but not well enough to act on: ask for one clarification. */
   | 'clarify'
   /** A greeting or a thank-you, answered without retrieval or tools. */
-  | 'greeting';
+  | 'greeting'
+  /** The request needs a person (grievance, disciplinary, emergency) or the policy conflicts. */
+  | 'escalate';
 
 /** A prepared write, waiting for the signed-in employee to confirm the exact details. */
 export type PendingAction = {
@@ -35,6 +37,16 @@ export type Reply = {
 };
 
 export type ReplyTrace = {
+  /** Phase 5: the lifecycle steps taken, and what the evidence check decided. */
+  workflow?: {
+    steps: string[];
+    retrievals: number;
+    corrections: number;
+    sufficient?: boolean;
+    pCovered?: number;
+    engine?: string;
+    risk?: string;
+  };
   intent?: string;
   confidence?: number;
   intentAction?: 'route' | 'clarify' | 'fallback';

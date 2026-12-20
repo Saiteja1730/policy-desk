@@ -14,6 +14,9 @@ import { chunkCorpus, chunkText } from './retrieval/chunk.js';
 import { HybridRetriever } from './retrieval/pipeline.js';
 import { loadCrossEncoder, noopReranker } from './retrieval/rerank.js';
 import { QdrantVectorSearcher } from './retrieval/vector.js';
+import { CorrectiveRetriever } from './retrieval/corrective.js';
+import { loadCoverageJudge } from './answerability/judge.js';
+import { makeLocalGenerator } from './generation/local.js';
 
 // Process bootstrap. Everything that can fail is awaited before the port opens, so a
 // half-configured instance never accepts a request.
@@ -53,6 +56,18 @@ const retriever = new HybridRetriever({
 const intent = await loadIntentRouter({ embed });
 if (!intent) console.warn(JSON.stringify({ level: 'warn', event: 'intent_model_missing', detail: 'run npm run train:intent; falling back to keyword routing' }));
 
+// Phase 5: the same Phase 4 retriever, wrapped in the bounded corrective loop. The judge is
+// optional; without it the structural checks still run and the process says so.
+const judge = await loadCoverageJudge();
+if (!judge) console.warn(JSON.stringify({ level: 'warn', event: 'coverage_model_missing', detail: 'run npm run train:coverage; abstention falls back to structural checks' }));
+const corrective = new CorrectiveRetriever({
+  retriever, sections: loaded.sections.filter(section => section.current && section.defaultCorpus), embed, judge,
+  maxAttempts: 3, evidenceBudgetChars: 6000,
+});
+const localUrl = process.env.LOCAL_LLM_URL?.trim();
+const localModel = process.env.LOCAL_LLM_MODEL?.trim() || 'qwen2.5:1.5b-instruct';
+const generator = localUrl ? makeLocalGenerator({ url: localUrl, model: localModel }) : undefined;
+
 const tools = await connectTools({
   databaseReadUrl: config.database.read,
   // Write tools fail closed in the tool service if this is absent; the backend never writes
@@ -67,10 +82,19 @@ const generate = apiKey && config.openai.generation ? makeGenerator(apiKey, conf
 
 const app = createApp({
   config, pools, search, sections, tools, voice, generate, intent,
-  retrieve: async (question, identity) => {
-    const result = await retriever.retrieve(question, { role: identity.role, limit: 3 });
-    return result.hits.map(hit => ({ section: hit.section, citation: hit.citation, passage: hit.passage }));
+  retrieveEvidence: async (question, identity) => {
+    const result = await corrective.retrieve(question, { role: identity.role, limit: 3 });
+    return {
+      evidence: result.hits.map(hit => ({ section: hit.section, citation: hit.citation, passage: hit.passage })),
+      verdict: {
+        sufficient: result.verdict.sufficient,
+        pCovered: result.verdict.pCovered,
+        reasons: result.verdict.reasons,
+        contradictions: result.verdict.contradictions.map(item => item.concept),
+      },
+    };
   },
+  generator,
   actions: { pools, tools, confirmationSecret: config.mcpAssertionSecret },
 });
 

@@ -33,7 +33,9 @@ Implemented and tested as of Phase 3:
 | Rules | Twelve effective-dated rules, evaluated in code; the model is not on that path |
 | Retrieval | Local all-MiniLM-L6-v2 embeddings, Qdrant, section-level citations, extractive fallback when no model is configured |
 | Guardrails | Injection and PII patterns, redaction on input and output, scope routing |
-| Tests | 100 checks: unit rules and graph, database isolation, the tool authorization matrix, the write path, the audit trail, and the deployment contract |
+| Workflow | One LangGraph lifecycle with explicit state, bounded correction, evidence validation, a citation validator and a human escalation branch |
+| Abstention | A coverage judge plus structural checks decide whether the library can answer at all; measured before and after in `eval/abstention/` |
+| Tests | 137 checks: 74 unit (rules, graph, intent, retrieval, workflow) and 63 integration (database isolation, the tool authorization matrix, the write path, the audit trail, the deployment contract) |
 
 `docs/phase3-tool-catalogue.md` is generated from the code (`npm run docs:tools`): every tool's
 description, input and output schema, permissions, database operations, error codes and audit
@@ -190,7 +192,7 @@ the dates and the holiday calendar; a caller cannot supply a day count.
 ## Tests
 
 ```sh
-npm test                 # 57 unit checks: rules engine, graph routing, guardrails, intent, retrieval
+npm test                 # 74 unit checks: rules engine, lifecycle, guardrails, intent, retrieval
 npm run test:integration # 63 checks against a real PostgreSQL cluster and the real MCP process
 npm run test:all         # both
 ```
@@ -265,11 +267,40 @@ Authorization is applied before anything is returned: restricted sections are fi
 the chunk set, sent to Qdrant as a query filter, and re-checked on the way out. Superseded
 policy editions are in the corpus but never authorized, so a stale rule cannot be cited.
 
-## What is next (Phase 5)
+## Phase 5: the lifecycle, corrective retrieval and grounded generation
 
-Grounded generation and corrective retrieval on top of this pipeline; then document versioning
-and upload, caching, the security evaluation harness, observability and the admin/auditor
-frontend.
+Full detail in [`docs/phase5-workflow.md`](docs/phase5-workflow.md). The short version:
+
+- The graph is now one explicit lifecycle - normalize, attach identity, analyse risk, classify,
+  route, retrieve, validate evidence, compose, validate output, format citations, audit - with
+  conditional branches for policy, personal data, multi-part questions, writes, insufficient
+  evidence, unauthorized requests, unsupported questions and human escalation.
+- Retrieval is self-correcting under a bound: judge the evidence, and if it is not enough,
+  rewrite, retrieve again and re-judge, at most three attempts and 6000 characters of evidence.
+- The judge that decides "the library does not cover this" is a structural check plus a
+  coverage classifier trained on 168 labelled questions (`npm run train:coverage`).
+- Generation stays extractive by default. An optional local model must answer in a strict
+  structured shape, and every citation, number and name in that shape is checked against the
+  sections actually retrieved before the user sees it.
+
+Abstention, measured on the same 64-question set Phase 4 reported on, plus a 40-question
+holdout written after the model was frozen (`npm run eval:abstention`):
+
+| Set | Pipeline | False abstention | Abstention on unanswerable |
+| --- | --- | --- | --- |
+| phase4-64 | one shot (Phase 4) | 1.8% | 11.1% |
+| phase4-64 | judge + correction | 3.6% | 100% |
+| holdout-40 | one shot (Phase 4) | 10.0% | 40.0% |
+| holdout-40 | judge + correction | 15.0% | 55.0% |
+
+The fix is close to free on the Phase 4 set and costs real false refusals on the holdout; the
+report publishes the whole threshold curve rather than one row, and lists the questions each
+side gets wrong.
+
+## What is next (Phase 6)
+
+Document versioning and upload, secure caching, the security evaluation harness, observability,
+and the admin/auditor frontend.
 
 ## Account provisioning: why there is no sign-up form
 
