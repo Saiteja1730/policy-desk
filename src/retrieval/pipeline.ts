@@ -119,14 +119,23 @@ export class HybridRetriever {
     const vectorBest = new Map<string, number>();
     const bm25Best = new Map<string, number>();
     const bm25 = this.deps.bm25 ?? new Bm25Index(authorized);
+    let degraded: string | undefined;
     for (const query of queries) {
-      const [vector] = await this.deps.embed([query]);
-      if (!vector?.length) throw Error('query embedding is empty');
-      const vectorHits = (await this.deps.vector.search(vector, this.deps.perQuery, allowed, todayTs))
-        .filter(hit => authorizedIds.has(hit.chunkId));
-      vectorCandidates += vectorHits.length;
-      for (const hit of vectorHits) vectorBest.set(hit.chunkId, Math.max(vectorBest.get(hit.chunkId) ?? -1, hit.score));
-      lists.push(vectorHits);
+      // A hosted embedder can be rate-limited (a free tier running out of its monthly calls)
+      // or briefly unreachable. Losing the vector half of the fusion degrades ranking; it
+      // must not turn a policy question into an error, so retrieval continues on the keyword
+      // index and the diagnostics say so.
+      try {
+        const [vector] = await this.deps.embed([query]);
+        if (!vector?.length) throw Error('query embedding is empty');
+        const vectorHits = (await this.deps.vector.search(vector, this.deps.perQuery, allowed, todayTs))
+          .filter(hit => authorizedIds.has(hit.chunkId));
+        vectorCandidates += vectorHits.length;
+        for (const hit of vectorHits) vectorBest.set(hit.chunkId, Math.max(vectorBest.get(hit.chunkId) ?? -1, hit.score));
+        lists.push(vectorHits);
+      } catch (error) {
+        degraded = `vector: ${(error as Error).message}`.slice(0, 200);
+      }
       const keywordHits = bm25.search(query, this.deps.perQuery).filter(hit => authorizedIds.has(hit.chunkId));
       bm25Candidates += keywordHits.length;
       for (const hit of keywordHits) bm25Best.set(hit.chunkId, Math.max(bm25Best.get(hit.chunkId) ?? 0, hit.score));
@@ -213,6 +222,7 @@ export class HybridRetriever {
       topVector,
       topBm25,
       abstained,
+      ...(degraded ? { degraded } : {}),
       timingsMs: { ...timings, total: performance.now() - started },
     };
     return { hits, diagnostics };

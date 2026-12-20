@@ -50,6 +50,12 @@ export type RetrievalDiagnostics = {
   topVector: number;
   topBm25: number;
   abstained: boolean;
+  /**
+   * Set when a dependency failed and retrieval continued without it. A hosted embedder that
+   * is rate-limited or briefly down lands here: the keyword half of the fusion still runs,
+   * so the answer is cited from policy text rather than the request failing.
+   */
+  degraded?: string;
   timingsMs: Record<string, number>;
 };
 
