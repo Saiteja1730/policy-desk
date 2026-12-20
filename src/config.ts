@@ -41,6 +41,9 @@ const rawSchema = z.object({
   OPENAI_TTS_MODEL: z.string().trim().default('gpt-4o-mini-tts'),
   OPENAI_TTS_VOICE: z.string().trim().default('alloy'),
   TRUST_PROXY: flag,
+  // The host names this instance answers to besides loopback, comma separated. A deployed
+  // instance names its public host here; local development needs nothing.
+  ALLOWED_HOSTS: z.string().trim().optional(),
   SEED_DEMO_ACCOUNTS: flag,
   // --- Phase 8: observability and HTTP behaviour -------------------------
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
@@ -73,6 +76,7 @@ export type Config = {
   indexing: { workerEnabled: boolean; maxAttempts: number; collection: string; maxUploadBytes: number };
   openai: { apiKey?: string; generation: boolean; chatModel: string; sttModel: string; ttsModel: string; ttsVoice: string };
   trustProxy: boolean;
+  allowedHosts: string[];
   seedDemoAccounts: boolean;
   /** Phase 8: what the process writes, and where. */
   logLevel: 'debug' | 'info' | 'warn' | 'error';
@@ -155,6 +159,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): Config {
       ttsVoice: env.OPENAI_TTS_VOICE,
     },
     trustProxy: env.TRUST_PROXY,
+    allowedHosts: (env.ALLOWED_HOSTS ?? '').split(',').map(host => host.trim().toLowerCase()).filter(Boolean),
     seedDemoAccounts: env.SEED_DEMO_ACCOUNTS,
     logLevel: env.LOG_LEVEL,
     otel: {

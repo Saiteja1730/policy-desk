@@ -96,7 +96,7 @@ export function createApp(deps: AppDeps): express.Express {
 
   app.use(requestContext());
   app.use(securityHeaders());
-  app.use(sameOriginOnly());
+  app.use(sameOriginOnly(config));
   // Identity is attached here and nowhere else: one verified session, one principal.
   app.use(authenticate(pools.auth, config));
   // Every request gets a root span, a latency observation and a status counter, and the

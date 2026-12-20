@@ -37,17 +37,23 @@ export function securityHeaders(): RequestHandler {
 }
 
 /**
- * Loopback-only deployment guard. It is not a substitute for CSRF protection: it stops a
+ * Same-origin deployment guard. It is not a substitute for CSRF protection: it stops a
  * browser on another origin from driving this instance, and `requireCsrf` handles the
  * request-forgery case that survives that check.
+ *
+ * Local development binds to loopback, so loopback names are always accepted. A deployed
+ * instance is reached at a public host instead and names it in ALLOWED_HOSTS; nothing else
+ * is accepted, so the guard keeps the same shape in both places. When the browser sends an
+ * Origin header it must still be the origin of the Host being requested.
  */
-export function sameOriginOnly(): RequestHandler {
+export function sameOriginOnly(config: Pick<Config, 'allowedHosts'>): RequestHandler {
+  const allowed = new Set(config.allowedHosts);
   return (req, res, next) => {
-    const host = req.get('host') ?? '';
+    const host = (req.get('host') ?? '').toLowerCase();
     const origin = req.get('origin');
     const localHost = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/.test(host);
-    if (!localHost || (origin && origin !== `http://${host}` && origin !== `https://${host}`)) {
-      res.status(403).json({ error: 'This service accepts same-origin requests from the local host only.' });
+    if ((!localHost && !allowed.has(host)) || (origin && origin !== `http://${host}` && origin !== `https://${host}`)) {
+      res.status(403).json({ error: 'This service accepts same-origin requests from an allowed host only.' });
       return;
     }
     next();
