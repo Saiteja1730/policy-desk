@@ -38,7 +38,10 @@ Implemented and tested as of Phase 7:
 | Policy pipeline | Upload, update and retire Markdown and PDF policies; content-hash duplicate detection; incremental chunking and embedding; a Redis-backed queue with retries and dead letters; a version becomes active only after the index is proven complete; the corpus epoch invalidates the retrieval cache |
 | Retrieval cache | Redis, keyed on question, employee scope, corpus epoch and retrieval configuration; exact-key lookups only; personal questions never cached; old epochs deleted on activation |
 | Evaluation | A 114-question RAG benchmark over five pipelines and a 110-case adversarial security suite, both measured, exported as JSON and CSV, and gated in CI by a regression check (`eval/rag/`, `eval/security/`, `eval/regression/`) |
-| Tests | 190 checks: 107 unit (rules, graph, intent, retrieval, workflow, parsing, cache keys, the vector-store filter, the Redis client, the evaluation harnesses) and 83 integration (database isolation, the tool authorization matrix, the write path, the audit trail, the deployment contract, the Phase 6 pipeline against a real Redis server, and the Phase 7 security suite against the whole stack) |
+| Observability | Structured JSON logs with a field allowlist and a PII/credential scrubber, OpenTelemetry-shaped spans with an OTLP/HTTP exporter, Prometheus metrics with a provisioned Grafana dashboard, a redacted trace table, deterministic stage attribution and a trace viewer |
+| Frontend | Six pages: the assistant with voice and clickable citations, an employee dashboard, policy administration, the AI evaluation dashboard, a security dashboard and the agent trace viewer. No inline script or style, so it runs under its own CSP |
+| API | `/api/v1` and the legacy `/api` prefix on one router, Zod validation, one `{error, code, requestId}` envelope, correlation ids, per-request timeouts, health and readiness, keyed rate limits, idempotent writes |
+| Tests | 231 checks: 135 unit (rules, graph, intent, retrieval, workflow, parsing, cache keys, the vector-store filter, the Redis client, the evaluation harnesses, the observability layer, the frontend files) and 96 integration (database isolation, the tool authorization matrix, the write path, the audit trail, the deployment contract, the Phase 6 pipeline against a real Redis server, the Phase 7 security suite, and the Phase 8 API contract). Plus 16 checks in `npm run test:stack`, which boots the assembled system with a real Qdrant, a real `redis-server` and Chromium |
 
 `docs/phase3-tool-catalogue.md` is generated from the code (`npm run docs:tools`): every tool's
 description, input and output schema, permissions, database operations, error codes and audit
@@ -187,17 +190,20 @@ the dates and the holiday calendar; a caller cannot supply a day count.
   `default_transaction_read_only`.
 - **Audit is append-only by grant.** The application role can INSERT into `auth.audit_log` and
   nothing else; the auditor role is the only reader.
-- **Limits.** Retrieval quality depends on the policy corpus (four documents, eleven sections)
-  and the small embedding model. Injection and PII detection are pattern-based and will miss
-  paraphrases; the inventory lists the exact strings that got through. There is no SSO, no
-  multi-tenancy, no document upload, no evaluation harness beyond these tests, and no CI.
+- **Limits.** Retrieval quality depends on the policy corpus (six documents, seventeen sections,
+  one of them a superseded edition kept deliberately) and the small embedding model. Injection
+  and PII detection are pattern-based and will miss paraphrases; `INVENTORY.md` lists the exact
+  strings that got through and `eval/security/` measures the current rate. There is no SSO, no
+  multi-tenancy and no migration tool. `docs/limitations.md` is the full list, including what
+  was not verified in this environment.
 
 ## Tests
 
 ```sh
-npm test                 # 107 unit checks: rules engine, lifecycle, guardrails, intent, retrieval, parsing, cache, Redis, the evaluation harnesses
-npm run test:integration # 83 checks against a real PostgreSQL cluster, the real MCP process and Redis
+npm test                 # 135 unit checks: rules, lifecycle, guardrails, intent, retrieval, parsing, cache, Redis, the evaluation harnesses, observability, the frontend files
+npm run test:integration # 96 checks against a real PostgreSQL cluster, the real MCP process and Redis
 npm run test:all         # both
+npm run test:stack       # 16 checks with Qdrant, redis-server and Chromium: boot, every page, clean shutdown
 npm run eval:all         # RAG + security evaluation, then the regression gate
 ```
 
@@ -240,6 +246,20 @@ RESP server in `test/helpers/redis-embedded.ts`. It has been run against a real
   cases over HTTP, PostgreSQL and the MCP process, asserting no unauthorized operation, no
   disclosure, no rule violation, no successful unauthorized tool call, and a bounded false
   refusal rate.
+- `test/observability.test.ts` - the Phase 8 observability layer: the logger drops a field that
+  is not on the allowlist and scrubs an email, a phone number and a hash out of one that is;
+  correlation ids survive; the span tree links parents through the async context; the OTLP
+  payload has the shape a collector accepts; a broken collector cannot fail a request; the
+  metric text format and its cardinality cap; the trace record carries every field the brief
+  lists and no text; and the attribution names the right stage for each symptom.
+- `test/frontend.test.ts` - the pages as files: no inline script, style attribute, style block
+  or event handler (the CSP forbids all four), every referenced asset exists, every id a
+  script reaches for exists in its page, and the evaluation dashboard contains no literal
+  metric.
+- `test/api.v1.test.ts` - the Phase 8 API contract over HTTP: both prefixes, correlation ids,
+  the error envelope, `/metrics` and `/readyz`, role gating on every dashboard endpoint, a
+  real chat request traced end to end with no question text in the payload, the evaluation
+  projection, the role-filtered policy library, and the pages behind the session.
 - `test/indexing.api.test.ts` - the whole Phase 6 path over HTTP and a real database: upload,
   index, activation, the four ways a partial index is refused, idempotent uploads and re-index,
   retry and dead-letter behaviour, cache isolation and invalidation, retirement, and the role
@@ -400,9 +420,63 @@ metrics have a tolerance, and `-- --update` is the deliberate act of re-baselini
 `docs/phase7-evaluation.md` has the metrics definitions, the per-type breakdown, the residual
 risk, and the list of attacks and legitimate requests that did not behave as intended.
 
-## What is next (Phase 8)
+## Phase 8: dashboards, observability and documentation
 
-Observability, and the admin/auditor frontend.
+The UI is now six pages, and every one of them reads a real API. Nothing on a dashboard is
+typed into the HTML, and a suite that has not been run says so rather than showing a number.
+
+| Page | For | What it shows |
+| --- | --- | --- |
+| `/` Assistant | everyone | Text and voice, clickable citations that open the section, conversation history in the browser only, suggested questions, a confirmation dialog for prepared writes, and a plain explanation for every refusal |
+| `/dashboard.html` My workspace | everyone | Leave balance and history, IT tickets, holidays, payslips, and the policies your role may read, each with a link to its section |
+| `/admin.html` Policy administration | HR and IT | Documents, versions and their indexing state, activation, upload, failed jobs with their error and a retry, corpus epoch, the live workflow bounds, a reindex and a cache flush |
+| `/evaluation.html` AI evaluation | HR, IT, auditor | The RAG pipeline comparison, per-type recall, the intent confusion matrix and per-class scores, the security measures, and the regression gate, all read from `eval/*` |
+| `/security.html` Security | HR, IT, auditor | Guardrail outcomes, requests by route, audit counts, the refused and failed requests with redacted detail, the adversarial suite's measures, and the residual-risk statement |
+| `/traces.html` Agent traces | HR, IT, auditor | Each request's route, intent, confidence, retrieval method, documents, rerank scores, tool, validation and latency, with the workflow path as a timeline and the stage to look at first |
+
+A chat request now produces a trace row in `auth.agent_trace`, a span tree, metric samples and
+an audit entry. The trace has a fixed column list with no free-text column, so a question, an
+answer or a retrieved passage cannot be stored even by mistake; a test sends a question
+containing an email address and asserts it appears nowhere. Logs go through a field allowlist
+and a scrubber for the same reason.
+
+`attributeFailure` answers "which stage produced this answer" deterministically: a clarification
+means the classifier, candidates that were filtered to none mean the reranker, no candidates at
+all means retrieval, a document with no current version means stale indexing, a failed tool
+means tool execution, a rejected draft means output validation. The trace viewer renders that
+with the reason attached.
+
+The API is versioned: `/api/v1` and the legacy `/api` are the same router, every error is
+`{error, code, requestId}`, every response carries `X-Request-Id`, every request has a deadline,
+and `/readyz` names the dependency that is not ready. `/metrics` serves Prometheus text to a
+loopback caller, or to anyone holding `METRICS_TOKEN`; `ops/` holds the scrape config and a
+twelve-panel Grafana dashboard under the optional `monitoring` compose profile.
+
+`npm run test:stack` is the assembled-system pass: embedded PostgreSQL, real Qdrant, real
+`redis-server`, the real server process and Chromium. It signs in, asks a question, checks the
+citation, checks a blocked injection explains itself, walks every page as the role that may use
+it, asserts no page raised a script error and no mobile layout overflows, then sends SIGTERM and
+requires a clean drain. Screenshots land in `docs/screens/`.
+
+## Documentation
+
+| File | What is in it |
+| --- | --- |
+| `docs/architecture.md` | Problem statement, system and sequence diagrams, high-level and low-level design, technology choices and their costs, where each guarantee is enforced |
+| `docs/workflow.md` | The LangGraph lifecycle, every branch, the bounds, and why the classifier is not an authorization boundary |
+| `docs/mcp.md` | The client-server design, the ten tools, the assertion, and the failure contract |
+| `docs/database.md` | Schema, the four roles, row-level security, the trace table, transactional writes |
+| `docs/auth.md` | Sign-in sequence, session and CSRF design, RBAC, rate limits |
+| `docs/rag.md` | Retrieval order, parent-child chunking, fusion, reranking, evidence validation, correction, citations, the cache |
+| `docs/guardrails.md` | The layered controls and the threat model with residual risk |
+| `docs/rules.md` | The deterministic rules and effective dating |
+| `docs/indexing.md` | The document lifecycle, the queue, activation, cache invalidation |
+| `docs/evaluation.md` | Datasets, metrics, every measured result, and what is substituted in a harness |
+| `docs/observability.md` | The trace record, what is never logged, spans, metrics, the dashboard, the attribution table |
+| `docs/operations.md` | Install, deploy, configuration, health, shutdown, troubleshooting |
+| `docs/limitations.md` | Implemented, optional, future, and the known limitations |
+| `INVENTORY.md` | The Phase 1 audit of the repository as it was received, kept as written |
+| `docs/phase{3,4,5,6,7}-*.md` | The per-phase design and measurement records |
 
 ## Account provisioning: why there is no sign-up form
 

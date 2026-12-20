@@ -1,0 +1,17 @@
+# Prometheus scrape configuration for SecureDesk AI.
+#
+# The application exposes /metrics in the text exposition format. It answers loopback callers
+# without a token, so this scrape works from the compose network only because METRICS_TOKEN is
+# set for the app service in the monitoring profile and repeated here.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: securedesk
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['app:3000']
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/metrics-token
