@@ -92,14 +92,26 @@ are produced by the application's own hasher, not by SQL.
 
 ```text
 Browser text or speech
-  → redact, then route
-    ├─ injection / PII / out of scope     → refusal, audited
-    ├─ rule question                      → rules engine, computed answer + rule citation
-    ├─ "raise a ticket …"                 → prepared action, nothing written
-    ├─ "my leave balance"                 → MCP read tool, self only
-    └─ policy question                    → embeddings → Qdrant → section + citation
+  → redact, then guards (injection, PII)
+    ├─ write request (deterministic)      → prepared action, nothing written
+    ├─ rule question (deterministic)      → rules engine, computed answer + rule citation
+    └─ semantic intent classifier         → nine labels, with a confidence
+         ├─ low confidence                → one clarification question, no tool, no write
+         ├─ greeting / out of scope       → bounded reply
+         ├─ another employee's records    → refusal, audited (and blocked again by MCP + RLS)
+         ├─ own leave balance             → MCP read tool, self only
+         └─ HR / IT / payroll policy      → hybrid retrieval:
+              rewrite + multi-query
+              → Qdrant child chunks + BM25
+              → reciprocal rank fusion
+              → cross-encoder rerank (fused, not replacing)
+              → parent section + compressed passage
+              → citation with document, section, page, version
   → redact the answer, return it with its route and citations
 ```
+
+The intent classifier chooses a handler; it is not an authorization boundary. Every handler
+enforces its own rules, and the guards run before the classifier.
 
 The graph has no database access of its own. It can call one read tool for the caller's own
 leave balance, ask the rules engine a question, or prepare an action. It cannot confirm one.
@@ -178,7 +190,7 @@ the dates and the holiday calendar; a caller cannot supply a day count.
 ## Tests
 
 ```sh
-npm test                 # 37 unit checks: rules engine, graph routing, guardrails
+npm test                 # 57 unit checks: rules engine, graph routing, guardrails, intent, retrieval
 npm run test:integration # 63 checks against a real PostgreSQL cluster and the real MCP process
 npm run test:all         # both
 ```
@@ -200,13 +212,64 @@ so the suites run in seconds.
 - `test/compose.test.ts` - the deployment contract: every required variable, the schema order,
   the seed step, and the app starting under the compose environment.
 - `test/auth.api.test.ts`, `test/auth.unit.test.ts` - sessions, CSRF, RBAC, lockout, hashing.
+- `test/intent.test.ts` - dataset balance and reproducibility, training determinism, metrics,
+  confidence routing (clarify, fallback, never act on a guess), and a test that a deliberately
+  wrong classifier still cannot reach another employee's record.
+- `test/retrieval.test.ts` - chunk invariants and overlap, BM25, RRF, rewriting, compression,
+  the authorization filter per role, stale-edition exclusion, replace-versus-fuse reranking,
+  and composite abstention.
 
-## What is next (Phase 4)
+## Phase 4: intent classification and hybrid retrieval
 
-Semantic intent classification and hybrid/corrective RAG; document versioning and upload;
-caching; a RAG and security evaluation harness with recorded scores; observability; and the
-frontend for the admin and auditor views. The tool service, the confirmed write path and the
-rules engine are the foundation those build on.
+The lexical HR/IT keyword gate is replaced by a semantic classifier, and single-section
+vector search is replaced by hybrid retrieval. Both are measured, and the numbers are in
+`eval/intent/report.md` and `eval/retrieval/report.md` (regenerate with `npm run train:intent`
+and `npm run eval:retrieval`).
+
+**Intent classifier** - sentence embeddings plus multinomial logistic regression, compared
+against a random forest, gradient boosting and the shipped keyword routing, on a 357-example
+labelled set covering direct, paraphrased, ambiguous, keyword-free, unsupported and
+adversarial questions:
+
+| Approach | Test accuracy | Macro F1 |
+| --- | --- | --- |
+| shipped keyword routing | 55.6% | 58.3% |
+| logistic regression (selected) | 92.6% | 92.7% |
+
+On the binary question the keyword routing was built for ("is this an HR/IT question at
+all") the gap is smaller but still real: 72.2% versus 96.3%. Confidence is calibrated by
+temperature scaling fitted on validation; below the threshold the router asks one clarifying
+question instead of guessing, and a low-confidence write is never prepared.
+
+**Hybrid retrieval** - child chunks (one to two sentences, overlapping) are embedded into
+Qdrant and indexed with BM25; the two lists are fused with reciprocal rank fusion; the
+fused shortlist is reranked by a cross-encoder; the answer and citation come from the parent
+section, compressed to the sentences that bear on the question. 64 labelled questions:
+
+| Pipeline | Recall@1 | MRR | Citation@1 | False abstention |
+| --- | --- | --- | --- | --- |
+| shipped: vector + topic allowlist + heading tie-break | 42.7% | 0.473 | 45.5% | 50.9% |
+| BM25 alone | 77.3% | 0.834 | 78.2% | 5.5% |
+| hybrid (RRF) | 86.4% | 0.952 | 87.3% | 0.0% |
+| hybrid + rerank (reranker order wins) | 56.4% | 0.600 | 56.4% | 40.0% |
+| hybrid + rerank (fused) + multi-query | 90.0% | 0.964 | 90.9% | 1.8% |
+
+The fourth row is the finding worth keeping: ms-marco-MiniLM-L-6-v2 scores a legitimate
+paraphrase with no lexical anchor near zero ("I have been ill for four days, what do I need
+to hand in?" scores 0.0001 against the sick-leave section), so letting its order win throws
+away sections that both retrievers ranked first. Fusing it as one more ranked list keeps the
+precision it adds without the recall it destroys. The full report lists every case where the
+shipped pipeline beat the new one (none in this set) and the threshold sweep.
+
+Authorization is applied before anything is returned: restricted sections are filtered out of
+the chunk set, sent to Qdrant as a query filter, and re-checked on the way out. Superseded
+policy editions are in the corpus but never authorized, so a stale rule cannot be cited.
+
+## What is next (Phase 5)
+
+Grounded generation and corrective retrieval on top of this pipeline; then document versioning
+and upload, caching, the security evaluation harness, observability and the admin/auditor
+frontend.
 
 ## Account provisioning: why there is no sign-up form
 

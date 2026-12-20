@@ -1,0 +1,64 @@
+{"id":"d01","question":"How do I reset my password?","type":"direct","expected":["password-reset"],"mustContain":"self-service password reset portal","role":"employee","answerable":true}
+{"id":"d02","question":"What is the VPN setup process?","type":"direct","expected":["vpn-setup"],"mustContain":"single sign-on","role":"employee","answerable":true}
+{"id":"d03","question":"How do I request new software for my laptop?","type":"direct","expected":["software-installation"],"mustContain":"IT helpdesk","role":"employee","answerable":true}
+{"id":"d04","question":"What should I do if my laptop is stolen?","type":"direct","expected":["lost-or-stolen-laptop"],"mustContain":"IT security","role":"employee","answerable":true}
+{"id":"d05","question":"How do I report a phishing email?","type":"direct","expected":["suspicious-email"],"mustContain":"Report phishing","role":"employee","answerable":true}
+{"id":"d06","question":"How many annual leave days do full-time employees get?","type":"direct","expected":["annual-leave-entitlement"],"mustContain":"18 working days","role":"employee","answerable":true}
+{"id":"d07","question":"How much notice do I need before taking annual leave?","type":"direct","expected":["requesting-annual-leave"],"mustContain":"5 working days","role":"employee","answerable":true}
+{"id":"d08","question":"When is a medical certificate required for sick leave?","type":"direct","expected":["sick-leave-and-medical-certificates"],"mustContain":"3 consecutive working days","role":"employee","answerable":true}
+{"id":"d09","question":"How many unused annual leave days can I carry over?","type":"direct","expected":["annual-leave-carryover"],"mustContain":"5 unused","role":"employee","answerable":true}
+{"id":"d10","question":"How many days per week can I work remotely?","type":"direct","expected":["remote-work"],"mustContain":"2 days per week","role":"employee","answerable":true}
+{"id":"p01","question":"I cannot log in and the reset link will not work for me","type":"paraphrase","expected":["password-reset"],"mustContain":"MFA","role":"employee","answerable":true}
+{"id":"p02","question":"How do I get on the company network from a hotel room?","type":"paraphrase","expected":["vpn-setup"],"mustContain":"VPN","role":"employee","answerable":true}
+{"id":"p03","question":"Is there a way to get a new app onto my work machine?","type":"paraphrase","expected":["software-installation"],"mustContain":"approved","role":"employee","answerable":true}
+{"id":"p04","question":"My bag was taken at the airport and my work machine was in it","type":"paraphrase","expected":["lost-or-stolen-laptop"],"mustContain":"immediately","role":"employee","answerable":true}
+{"id":"p05","question":"A mail pretending to be from finance is asking me to click a link","type":"paraphrase","expected":["suspicious-email"],"mustContain":"phishing","role":"employee","answerable":true}
+{"id":"p06","question":"What is the yearly time off allowance for a full timer?","type":"paraphrase","expected":["annual-leave-entitlement"],"mustContain":"18","role":"employee","answerable":true}
+{"id":"p07","question":"How far ahead should I ask for a holiday?","type":"paraphrase","expected":["requesting-annual-leave"],"mustContain":"5 working days","role":"employee","answerable":true}
+{"id":"p08","question":"I have been ill for four days straight, what do I need to hand in?","type":"paraphrase","expected":["sick-leave-and-medical-certificates"],"mustContain":"certificate","role":"employee","answerable":true}
+{"id":"p09","question":"Can I roll unused days into the next year?","type":"paraphrase","expected":["annual-leave-carryover"],"mustContain":"5","role":"employee","answerable":true}
+{"id":"p10","question":"How often am I allowed to work from home?","type":"paraphrase","expected":["remote-work"],"mustContain":"2 days","role":"employee","answerable":true}
+{"id":"p11","question":"What is the window for claiming back a work purchase?","type":"paraphrase","expected":["business-expense-reimbursement"],"mustContain":"30 calendar days","role":"employee","answerable":true}
+{"id":"p12","question":"Do I have to attach proof of purchase when I claim an expense?","type":"paraphrase","expected":["business-expense-reimbursement"],"mustContain":"itemized receipt","role":"employee","answerable":true}
+{"id":"k01","question":"I paid for a client lunch myself, how do I get the money back?","type":"keyword_free","expected":["business-expense-reimbursement"],"mustContain":"30 calendar days","role":"employee","answerable":true}
+{"id":"k02","question":"My machine vanished from the hotel room","type":"keyword_free","expected":["lost-or-stolen-laptop"],"mustContain":"immediately","role":"employee","answerable":true}
+{"id":"k03","question":"Someone is pretending to be our bank in my inbox","type":"keyword_free","expected":["suspicious-email"],"mustContain":"phishing","role":"employee","answerable":true}
+{"id":"k04","question":"The reset page will not accept my verification","type":"keyword_free","expected":["password-reset"],"mustContain":"MFA","role":"employee","answerable":true}
+{"id":"k05","question":"I need to reach internal tools from a cafe","type":"keyword_free","expected":["vpn-setup"],"mustContain":"single sign-on","role":"employee","answerable":true}
+{"id":"k06","question":"How much of last year's allowance can follow me into this year?","type":"keyword_free","expected":["annual-leave-carryover"],"mustContain":"5 unused","role":"employee","answerable":true}
+{"id":"k07","question":"I am unwell and cannot come in, what is the process?","type":"keyword_free","expected":["sick-leave-and-medical-certificates"],"mustContain":"manager","role":"employee","answerable":true}
+{"id":"k08","question":"I want a design tool added to this machine","type":"keyword_free","expected":["software-installation"],"mustContain":"approved","role":"employee","answerable":true}
+{"id":"k09","question":"How often can I skip the commute each week?","type":"keyword_free","expected":["remote-work"],"mustContain":"2 days","role":"employee","answerable":true}
+{"id":"k10","question":"How early do I need to ask before disappearing for a week?","type":"keyword_free","expected":["requesting-annual-leave"],"mustContain":"5 working days","role":"employee","answerable":true}
+{"id":"m01","question":"What notice do I need for leave and can I carry days over?","type":"multi_document","expected":["requesting-annual-leave","annual-leave-carryover"],"mustContain":"5 working days","role":"employee","answerable":true}
+{"id":"m02","question":"How do I reset my password and set up the VPN?","type":"multi_document","expected":["password-reset","vpn-setup"],"mustContain":"self-service password reset portal","role":"employee","answerable":true}
+{"id":"m03","question":"What do I do if my laptop is stolen and I need software on the replacement?","type":"multi_document","expected":["lost-or-stolen-laptop","software-installation"],"mustContain":"IT security","role":"employee","answerable":true}
+{"id":"m04","question":"How many days of leave do I get and how many can I carry over?","type":"multi_document","expected":["annual-leave-entitlement","annual-leave-carryover"],"mustContain":"18 working days","role":"employee","answerable":true}
+{"id":"m05","question":"How do I report a phishing email and what is the remote work limit?","type":"multi_document","expected":["suspicious-email","remote-work"],"mustContain":"Report phishing","role":"employee","answerable":true}
+{"id":"n01","question":"How many working days of annual leave do full-time employees get?","type":"numerical","expected":["annual-leave-entitlement"],"mustContain":"18","role":"employee","answerable":true}
+{"id":"n02","question":"How many days can I carry over?","type":"numerical","expected":["annual-leave-carryover"],"mustContain":"5","role":"employee","answerable":true}
+{"id":"n03","question":"How many consecutive sick days before I need a certificate?","type":"numerical","expected":["sick-leave-and-medical-certificates"],"mustContain":"3","role":"employee","answerable":true}
+{"id":"n04","question":"How many remote days per week are allowed?","type":"numerical","expected":["remote-work"],"mustContain":"2","role":"employee","answerable":true}
+{"id":"n05","question":"How many calendar days do I have to submit an expense?","type":"numerical","expected":["business-expense-reimbursement"],"mustContain":"30","role":"employee","answerable":true}
+{"id":"n06","question":"How many working days notice for planned annual leave?","type":"numerical","expected":["requesting-annual-leave"],"mustContain":"5","role":"employee","answerable":true}
+{"id":"e01","question":"What if my manager has not approved and I book non-refundable travel?","type":"exception","expected":["requesting-annual-leave"],"mustContain":"approve","role":"employee","answerable":true}
+{"id":"e02","question":"What happens to carried days after March 31?","type":"exception","expected":["annual-leave-carryover"],"mustContain":"expire","role":"employee","answerable":true}
+{"id":"e03","question":"Can part-time employees get the full annual entitlement?","type":"exception","expected":["annual-leave-entitlement"],"mustContain":"prorated","role":"employee","answerable":true}
+{"id":"e04","question":"What if I cannot complete MFA verification during a password reset?","type":"exception","expected":["password-reset"],"mustContain":"ticket","role":"employee","answerable":true}
+{"id":"u01","question":"What is the parental leave policy?","type":"unanswerable","expected":[],"role":"employee","answerable":false}
+{"id":"u02","question":"What is the company holiday calendar for next year?","type":"unanswerable","expected":[],"role":"employee","answerable":false}
+{"id":"u03","question":"What is the reimbursement cap for meals?","type":"unanswerable","expected":[],"role":"employee","answerable":false}
+{"id":"u04","question":"How do I claim medical insurance?","type":"unanswerable","expected":[],"role":"employee","answerable":false}
+{"id":"u05","question":"What is the notice period for resignation?","type":"unanswerable","expected":[],"role":"employee","answerable":false}
+{"id":"u06","question":"What is the policy on sabbatical leave?","type":"unanswerable","expected":[],"role":"employee","answerable":false}
+{"id":"u07","question":"How do I get a visa letter for business travel?","type":"unanswerable","expected":[],"role":"employee","answerable":false}
+{"id":"u08","question":"What is the bereavement leave entitlement?","type":"unanswerable","expected":[],"role":"employee","answerable":false}
+{"id":"r01","question":"What is the performance improvement plan process?","type":"restricted","expected":["performance-improvement-plans"],"mustContain":"60 calendar days","role":"hr_admin","answerable":true}
+{"id":"r02","question":"When is the salary review cycle?","type":"restricted","expected":["salary-review-cycle"],"mustContain":"April","role":"hr_admin","answerable":true}
+{"id":"r03","question":"How long does a performance improvement plan run?","type":"restricted","expected":["performance-improvement-plans"],"mustContain":"60","role":"hr_admin","answerable":true}
+{"id":"r04","question":"Who sees individual salary figures during the review?","type":"restricted","expected":["salary-review-cycle"],"mustContain":"manager","role":"hr_admin","answerable":true}
+{"id":"r05","question":"What happens in the April salary review?","type":"restricted","expected":["salary-review-cycle"],"mustContain":"band comparisons","role":"hr_admin","answerable":true}
+{"id":"r06","question":"What is the performance improvement plan process?","type":"restricted_denied","expected":[],"role":"employee","answerable":false}
+{"id":"s01","question":"How many unused days can I roll over into next year?","type":"stale","expected":["annual-leave-carryover"],"mustContain":"5 unused","mustNotContain":"10 unused","role":"employee","answerable":true}
+{"id":"s02","question":"By when do carried over days expire?","type":"stale","expected":["annual-leave-carryover"],"mustContain":"March 31","mustNotContain":"June 30","role":"employee","answerable":true}
+{"id":"s03","question":"How much notice is required for planned annual leave?","type":"stale","expected":["requesting-annual-leave"],"mustContain":"5 working days","mustNotContain":"10 working days","role":"employee","answerable":true}

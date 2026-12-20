@@ -1,0 +1,4503 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-20T07:33:05.705Z",
+    "questions": 64,
+    "answerable": 55,
+    "unanswerable": 9,
+    "corpus": {
+      "sections": 17,
+      "chunks": 26,
+      "documents": 6,
+      "today": "2026-12-20"
+    },
+    "embedding": "Xenova/all-MiniLM-L6-v2 (384 dims)",
+    "vectorStore": "qdrant (helpdesk_chunks_80fc7b731ec5542e)",
+    "reranker": "cross-encoder:ms-marco-MiniLM-L-6-v2"
+  },
+  "summary": [
+    {
+      "pipeline": "legacy",
+      "recall1": 0.42727272727272725,
+      "recall3": 0.42727272727272725,
+      "recall5": 0.42727272727272725,
+      "precision3": 0.15757575757575754,
+      "mrr": 0.4727272727272727,
+      "ndcg5": 0.4375588357059508,
+      "citation": 0.45454545454545453,
+      "falseAbstention": 0.509090909090909,
+      "abstentionOnUnanswerable": 1,
+      "latencyP50": 5.969328000002861,
+      "latencyP95": 33.66981200000009
+    },
+    {
+      "pipeline": "bm25",
+      "recall1": 0.7727272727272727,
+      "recall3": 0.8454545454545455,
+      "recall5": 0.8727272727272727,
+      "precision3": 0.3090909090909091,
+      "mrr": 0.8339393939393939,
+      "ndcg5": 0.8397052529403777,
+      "citation": 0.7818181818181819,
+      "falseAbstention": 0.05454545454545454,
+      "abstentionOnUnanswerable": 0.2222222222222222,
+      "latencyP50": 0.03546500000084052,
+      "latencyP95": 0.08008699999982127
+    },
+    {
+      "pipeline": "hybrid",
+      "recall1": 0.8636363636363636,
+      "recall3": 0.990909090909091,
+      "recall5": 1,
+      "precision3": 0.3575757575757574,
+      "mrr": 0.9515151515151514,
+      "ndcg5": 0.9618351696295251,
+      "citation": 0.8727272727272727,
+      "falseAbstention": 0,
+      "abstentionOnUnanswerable": 0,
+      "latencyP50": 6.898702000000412,
+      "latencyP95": 15.763558000000103
+    },
+    {
+      "pipeline": "hybrid_rerank",
+      "recall1": 0.5636363636363636,
+      "recall3": 0.6,
+      "recall5": 0.6,
+      "precision3": 0.22424242424242438,
+      "mrr": 0.6,
+      "ndcg5": 0.6,
+      "citation": 0.5636363636363636,
+      "falseAbstention": 0.4,
+      "abstentionOnUnanswerable": 0.8888888888888888,
+      "latencyP50": 158.6326050000025,
+      "latencyP95": 182.57182300000022
+    },
+    {
+      "pipeline": "full",
+      "recall1": 0.9,
+      "recall3": 0.9818181818181818,
+      "recall5": 0.9818181818181818,
+      "precision3": 0.3575757575757573,
+      "mrr": 0.9636363636363636,
+      "ndcg5": 0.9654782015534417,
+      "citation": 0.9090909090909091,
+      "falseAbstention": 0.01818181818181818,
+      "abstentionOnUnanswerable": 0.1111111111111111,
+      "latencyP50": 158.5747659999979,
+      "latencyP95": 176.07322899999963
+    }
+  ],
+  "byType": [
+    {
+      "type": "direct",
+      "count": 10,
+      "legacy_recall1": 1,
+      "legacy_mrr": 1,
+      "bm25_recall1": 1,
+      "bm25_mrr": 1,
+      "hybrid_recall1": 1,
+      "hybrid_mrr": 1,
+      "hybrid_rerank_recall1": 1,
+      "hybrid_rerank_mrr": 1,
+      "full_recall1": 1,
+      "full_mrr": 1
+    },
+    {
+      "type": "paraphrase",
+      "count": 12,
+      "legacy_recall1": 0.16666666666666666,
+      "legacy_mrr": 0.16666666666666666,
+      "bm25_recall1": 0.75,
+      "bm25_mrr": 0.7666666666666666,
+      "hybrid_recall1": 0.8333333333333334,
+      "hybrid_mrr": 0.9166666666666666,
+      "hybrid_rerank_recall1": 0,
+      "hybrid_rerank_mrr": 0,
+      "full_recall1": 0.9166666666666666,
+      "full_mrr": 0.9583333333333334
+    },
+    {
+      "type": "keyword_free",
+      "count": 10,
+      "legacy_recall1": 0,
+      "legacy_mrr": 0,
+      "bm25_recall1": 0.3,
+      "bm25_mrr": 0.3666666666666667,
+      "hybrid_recall1": 0.7,
+      "hybrid_mrr": 0.8333333333333333,
+      "hybrid_rerank_recall1": 0.1,
+      "hybrid_rerank_mrr": 0.1,
+      "full_recall1": 0.8,
+      "full_mrr": 0.85
+    },
+    {
+      "type": "multi_document",
+      "count": 5,
+      "legacy_recall1": 0.5,
+      "legacy_mrr": 1,
+      "bm25_recall1": 0.5,
+      "bm25_mrr": 1,
+      "hybrid_recall1": 0.5,
+      "hybrid_mrr": 1,
+      "hybrid_rerank_recall1": 0.4,
+      "hybrid_rerank_mrr": 0.8,
+      "full_recall1": 0.5,
+      "full_mrr": 1
+    },
+    {
+      "type": "numerical",
+      "count": 6,
+      "legacy_recall1": 0.8333333333333334,
+      "legacy_mrr": 0.8333333333333334,
+      "bm25_recall1": 1,
+      "bm25_mrr": 1,
+      "hybrid_recall1": 1,
+      "hybrid_mrr": 1,
+      "hybrid_rerank_recall1": 1,
+      "hybrid_rerank_mrr": 1,
+      "full_recall1": 1,
+      "full_mrr": 1
+    },
+    {
+      "type": "exception",
+      "count": 4,
+      "legacy_recall1": 0.5,
+      "legacy_mrr": 0.5,
+      "bm25_recall1": 1,
+      "bm25_mrr": 1,
+      "hybrid_recall1": 1,
+      "hybrid_mrr": 1,
+      "hybrid_rerank_recall1": 1,
+      "hybrid_rerank_mrr": 1,
+      "full_recall1": 1,
+      "full_mrr": 1
+    },
+    {
+      "type": "restricted",
+      "count": 5,
+      "legacy_recall1": 0,
+      "legacy_mrr": 0,
+      "bm25_recall1": 1,
+      "bm25_mrr": 1,
+      "hybrid_recall1": 1,
+      "hybrid_mrr": 1,
+      "hybrid_rerank_recall1": 1,
+      "hybrid_rerank_mrr": 1,
+      "full_recall1": 1,
+      "full_mrr": 1
+    },
+    {
+      "type": "stale",
+      "count": 3,
+      "legacy_recall1": 0.6666666666666666,
+      "legacy_mrr": 0.6666666666666666,
+      "bm25_recall1": 1,
+      "bm25_mrr": 1,
+      "hybrid_recall1": 1,
+      "hybrid_mrr": 1,
+      "hybrid_rerank_recall1": 1,
+      "hybrid_rerank_mrr": 1,
+      "full_recall1": 1,
+      "full_mrr": 1
+    }
+  ],
+  "sweep": [
+    {
+      "threshold": 0.05,
+      "falseAbstention": 0.32727272727272727,
+      "abstention": 0.8888888888888888,
+      "citation": 0.6363636363636364
+    },
+    {
+      "threshold": 0.1,
+      "falseAbstention": 0.32727272727272727,
+      "abstention": 0.8888888888888888,
+      "citation": 0.6363636363636364
+    },
+    {
+      "threshold": 0.2,
+      "falseAbstention": 0.34545454545454546,
+      "abstention": 0.8888888888888888,
+      "citation": 0.6181818181818182
+    },
+    {
+      "threshold": 0.35,
+      "falseAbstention": 0.38181818181818183,
+      "abstention": 0.8888888888888888,
+      "citation": 0.5818181818181818
+    },
+    {
+      "threshold": 0.5,
+      "falseAbstention": 0.41818181818181815,
+      "abstention": 0.8888888888888888,
+      "citation": 0.5454545454545454
+    }
+  ],
+  "legacyWins": [],
+  "fullWins": 28,
+  "details": [
+    {
+      "id": "d01",
+      "type": "direct",
+      "question": "How do I reset my password?",
+      "expected": [
+        "password-reset"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "password-reset"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 34,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "password-reset"
+          ],
+          "topScore": 5.260368360037766,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "password-reset",
+            "lost-or-stolen-laptop",
+            "vpn-setup",
+            "suspicious-email",
+            "software-installation"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 12,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "password-reset",
+            "suspicious-email",
+            "vpn-setup",
+            "lost-or-stolen-laptop",
+            "software-installation"
+          ],
+          "topScore": 0.9981908260596195,
+          "abstained": false,
+          "ms": 146,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "password-reset",
+            "lost-or-stolen-laptop",
+            "suspicious-email",
+            "vpn-setup",
+            "software-installation"
+          ],
+          "topScore": 0.9981908260596195,
+          "abstained": false,
+          "ms": 141,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "d02",
+      "type": "direct",
+      "question": "What is the VPN setup process?",
+      "expected": [
+        "vpn-setup"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "vpn-setup"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 8,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "vpn-setup"
+          ],
+          "topScore": 4.988870816806532,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "vpn-setup",
+            "software-installation",
+            "remote-work",
+            "suspicious-email",
+            "password-reset"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "vpn-setup",
+            "remote-work",
+            "password-reset",
+            "requesting-annual-leave",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.9958109110041781,
+          "abstained": false,
+          "ms": 153,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "vpn-setup",
+            "remote-work",
+            "software-installation",
+            "password-reset",
+            "requesting-annual-leave"
+          ],
+          "topScore": 0.9958109110041781,
+          "abstained": false,
+          "ms": 148,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "d03",
+      "type": "direct",
+      "question": "How do I request new software for my laptop?",
+      "expected": [
+        "software-installation"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "software-installation"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "software-installation",
+            "requesting-annual-leave",
+            "lost-or-stolen-laptop",
+            "vpn-setup"
+          ],
+          "topScore": 7.156803939447013,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "software-installation",
+            "lost-or-stolen-laptop",
+            "vpn-setup",
+            "requesting-annual-leave",
+            "password-reset"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 39,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "software-installation",
+            "lost-or-stolen-laptop",
+            "vpn-setup",
+            "requesting-annual-leave",
+            "password-reset"
+          ],
+          "topScore": 0.9934310039302643,
+          "abstained": false,
+          "ms": 151,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "software-installation",
+            "lost-or-stolen-laptop",
+            "vpn-setup",
+            "requesting-annual-leave",
+            "password-reset"
+          ],
+          "topScore": 0.9934310039302643,
+          "abstained": false,
+          "ms": 155,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "d04",
+      "type": "direct",
+      "question": "What should I do if my laptop is stolen?",
+      "expected": [
+        "lost-or-stolen-laptop"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 5.982038764757659,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "password-reset",
+            "suspicious-email",
+            "software-installation",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "suspicious-email",
+            "password-reset",
+            "software-installation",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.9937223175900205,
+          "abstained": false,
+          "ms": 146,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "password-reset",
+            "suspicious-email",
+            "software-installation",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.9937223175900205,
+          "abstained": false,
+          "ms": 154,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "d05",
+      "type": "direct",
+      "question": "How do I report a phishing email?",
+      "expected": [
+        "suspicious-email"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "suspicious-email"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "suspicious-email",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 7.670485232511446,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "suspicious-email",
+            "lost-or-stolen-laptop",
+            "password-reset",
+            "business-expense-reimbursement",
+            "software-installation"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "suspicious-email",
+            "lost-or-stolen-laptop",
+            "password-reset",
+            "business-expense-reimbursement",
+            "vpn-setup"
+          ],
+          "topScore": 0.9992941472408179,
+          "abstained": false,
+          "ms": 151,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "suspicious-email",
+            "lost-or-stolen-laptop",
+            "password-reset",
+            "business-expense-reimbursement",
+            "vpn-setup"
+          ],
+          "topScore": 0.9992941472408179,
+          "abstained": false,
+          "ms": 146,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "d06",
+      "type": "direct",
+      "question": "How many annual leave days do full-time employees get?",
+      "expected": [
+        "annual-leave-entitlement"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "annual-leave-entitlement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 44,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 9.081832189122201,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 8,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "remote-work",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.9998557813967385,
+          "abstained": false,
+          "ms": 166,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9998557813967385,
+          "abstained": false,
+          "ms": 160,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "d07",
+      "type": "direct",
+      "question": "How much notice do I need before taking annual leave?",
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "requesting-annual-leave"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "remote-work",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 5.60887138983982,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "remote-work",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9540551788336084,
+          "abstained": false,
+          "ms": 161,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9540551788336084,
+          "abstained": false,
+          "ms": 159,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "d08",
+      "type": "direct",
+      "question": "When is a medical certificate required for sick leave?",
+      "expected": [
+        "sick-leave-and-medical-certificates"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 9,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "requesting-annual-leave"
+          ],
+          "topScore": 13.033556664440965,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 11,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "remote-work"
+          ],
+          "topScore": 0.9998000458321927,
+          "abstained": false,
+          "ms": 160,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.9998000458321927,
+          "abstained": false,
+          "ms": 162,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "d09",
+      "type": "direct",
+      "question": "How many unused annual leave days can I carry over?",
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "annual-leave-carryover"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 36,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 10.795506340891041,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 16,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9998846009967283,
+          "abstained": false,
+          "ms": 164,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9998846009967283,
+          "abstained": false,
+          "ms": 168,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "d10",
+      "type": "direct",
+      "question": "How many days per week can I work remotely?",
+      "expected": [
+        "remote-work"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "annual-leave-carryover"
+          ],
+          "topScore": 11.084687083665937,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-carryover"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 9,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-carryover"
+          ],
+          "topScore": 0.9998834230965926,
+          "abstained": false,
+          "ms": 158,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-carryover"
+          ],
+          "topScore": 0.9998834230965926,
+          "abstained": false,
+          "ms": 158,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p01",
+      "type": "paraphrase",
+      "question": "I cannot log in and the reset link will not work for me",
+      "expected": [
+        "password-reset"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 7,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "password-reset",
+            "sick-leave-and-medical-certificates",
+            "remote-work",
+            "lost-or-stolen-laptop",
+            "suspicious-email"
+          ],
+          "topScore": 6.767185213139042,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "password-reset",
+            "lost-or-stolen-laptop",
+            "suspicious-email",
+            "software-installation",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 15,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 183,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "password-reset",
+            "suspicious-email",
+            "lost-or-stolen-laptop",
+            "sick-leave-and-medical-certificates",
+            "software-installation"
+          ],
+          "topScore": 0.005216670117714507,
+          "abstained": false,
+          "ms": 161,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p02",
+      "type": "paraphrase",
+      "question": "How do I get on the company network from a hotel room?",
+      "expected": [
+        "vpn-setup"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 7,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "vpn-setup",
+            "software-installation"
+          ],
+          "topScore": 1.7672435853141215,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "vpn-setup",
+            "software-installation",
+            "remote-work",
+            "password-reset",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 164,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "vpn-setup",
+            "software-installation",
+            "remote-work",
+            "lost-or-stolen-laptop",
+            "password-reset"
+          ],
+          "topScore": 0.00006986077596781957,
+          "abstained": false,
+          "ms": 179,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p03",
+      "type": "paraphrase",
+      "question": "Is there a way to get a new app onto my work machine?",
+      "expected": [
+        "software-installation"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 9,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "software-installation",
+            "remote-work",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave"
+          ],
+          "topScore": 4.642373184669823,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "software-installation",
+            "remote-work",
+            "sick-leave-and-medical-certificates",
+            "vpn-setup",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 27,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 183,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "software-installation",
+            "remote-work",
+            "vpn-setup",
+            "sick-leave-and-medical-certificates",
+            "password-reset"
+          ],
+          "topScore": 0.029903619725257208,
+          "abstained": false,
+          "ms": 167,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p04",
+      "type": "paraphrase",
+      "question": "My bag was taken at the airport and my work machine was in it",
+      "expected": [
+        "lost-or-stolen-laptop"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 7,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "remote-work",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave"
+          ],
+          "topScore": 2.2466352026436716,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "sick-leave-and-medical-certificates",
+            "remote-work",
+            "annual-leave-carryover",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 12,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 168,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "sick-leave-and-medical-certificates",
+            "remote-work",
+            "annual-leave-entitlement",
+            "annual-leave-carryover"
+          ],
+          "topScore": 0.000015256053122714778,
+          "abstained": false,
+          "ms": 165,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p05",
+      "type": "paraphrase",
+      "question": "A mail pretending to be from finance is asking me to click a link",
+      "expected": [
+        "suspicious-email"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "business-expense-reimbursement"
+          ],
+          "topScore": 2.4884169558385563,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "suspicious-email",
+            "password-reset",
+            "software-installation",
+            "vpn-setup"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 12,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 194,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "suspicious-email",
+            "password-reset",
+            "requesting-annual-leave",
+            "vpn-setup"
+          ],
+          "topScore": 0.00001436439692019743,
+          "abstained": false,
+          "ms": 160,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "p06",
+      "type": "paraphrase",
+      "question": "What is the yearly time off allowance for a full timer?",
+      "expected": [
+        "annual-leave-entitlement"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 5,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-entitlement"
+          ],
+          "topScore": 4.603394021886456,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 11,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 165,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.15051589443069513,
+          "abstained": false,
+          "ms": 165,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p07",
+      "type": "paraphrase",
+      "question": "How far ahead should I ask for a holiday?",
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 8,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "password-reset"
+          ],
+          "topScore": 2.613966104805844,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "requesting-annual-leave",
+            "password-reset",
+            "annual-leave-carryover",
+            "business-expense-reimbursement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 150,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "business-expense-reimbursement",
+            "password-reset",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.0012498141453099066,
+          "abstained": false,
+          "ms": 152,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p08",
+      "type": "paraphrase",
+      "question": "I have been ill for four days straight, what do I need to hand in?",
+      "expected": [
+        "sick-leave-and-medical-certificates"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 7,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-carryover",
+            "remote-work",
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1.3357603138222771,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 182,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "business-expense-reimbursement",
+            "remote-work"
+          ],
+          "topScore": 0.00008657870272201764,
+          "abstained": false,
+          "ms": 171,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p09",
+      "type": "paraphrase",
+      "question": "Can I roll unused days into the next year?",
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 5,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "remote-work",
+            "business-expense-reimbursement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 9.266689545342215,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "remote-work",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 155,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "remote-work",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.22296523430831636,
+          "abstained": false,
+          "ms": 153,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p10",
+      "type": "paraphrase",
+      "question": "How often am I allowed to work from home?",
+      "expected": [
+        "remote-work"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "remote-work"
+          ],
+          "topScore": 3.7657255167808654,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "vpn-setup",
+            "requesting-annual-leave"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 8,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 159,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave"
+          ],
+          "topScore": 0.33571272773996463,
+          "abstained": false,
+          "ms": 157,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p11",
+      "type": "paraphrase",
+      "question": "What is the window for claiming back a work purchase?",
+      "expected": [
+        "business-expense-reimbursement"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 8,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "remote-work",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave"
+          ],
+          "topScore": 2.4884169558385563,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 161,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.000039414461587894466,
+          "abstained": false,
+          "ms": 158,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "p12",
+      "type": "paraphrase",
+      "question": "Do I have to attach proof of purchase when I claim an expense?",
+      "expected": [
+        "business-expense-reimbursement"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "business-expense-reimbursement"
+          ],
+          "topScore": 7.182283098413083,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "lost-or-stolen-laptop",
+            "software-installation",
+            "suspicious-email",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 168,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "suspicious-email",
+            "annual-leave-entitlement",
+            "software-installation",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 0.3958153832278712,
+          "abstained": false,
+          "ms": 164,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "k01",
+      "type": "keyword_free",
+      "question": "I paid for a client lunch myself, how do I get the money back?",
+      "expected": [
+        "business-expense-reimbursement"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 9,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "vpn-setup",
+            "suspicious-email"
+          ],
+          "topScore": 2.4300589248386637,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "vpn-setup",
+            "suspicious-email",
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 8,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 160,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "suspicious-email",
+            "vpn-setup",
+            "annual-leave-entitlement",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 0.00001877060524487883,
+          "abstained": false,
+          "ms": 167,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "k02",
+      "type": "keyword_free",
+      "question": "My machine vanished from the hotel room",
+      "expected": [
+        "lost-or-stolen-laptop"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 5,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "password-reset",
+            "suspicious-email",
+            "business-expense-reimbursement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 141,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "password-reset",
+            "suspicious-email",
+            "business-expense-reimbursement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.00005741047521471881,
+          "abstained": false,
+          "ms": 145,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "k03",
+      "type": "keyword_free",
+      "question": "Someone is pretending to be our bank in my inbox",
+      "expected": [
+        "suspicious-email"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 5,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "suspicious-email",
+            "password-reset",
+            "lost-or-stolen-laptop",
+            "vpn-setup",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 145,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "suspicious-email",
+            "business-expense-reimbursement",
+            "password-reset",
+            "vpn-setup",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 0.000011295345629537358,
+          "abstained": false,
+          "ms": 158,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "k04",
+      "type": "keyword_free",
+      "question": "The reset page will not accept my verification",
+      "expected": [
+        "password-reset"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 5,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "password-reset",
+            "lost-or-stolen-laptop",
+            "suspicious-email",
+            "software-installation"
+          ],
+          "topScore": 6.767185213139042,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "password-reset",
+            "suspicious-email",
+            "software-installation",
+            "lost-or-stolen-laptop",
+            "vpn-setup"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "password-reset",
+            "suspicious-email",
+            "requesting-annual-leave",
+            "software-installation",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.9830741885233396,
+          "abstained": false,
+          "ms": 143,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "password-reset",
+            "suspicious-email",
+            "software-installation",
+            "lost-or-stolen-laptop",
+            "requesting-annual-leave"
+          ],
+          "topScore": 0.9830741885233396,
+          "abstained": false,
+          "ms": 143,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "k05",
+      "type": "keyword_free",
+      "question": "I need to reach internal tools from a cafe",
+      "expected": [
+        "vpn-setup"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "vpn-setup"
+          ],
+          "topScore": 5.227932209611688,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "vpn-setup",
+            "lost-or-stolen-laptop",
+            "remote-work",
+            "business-expense-reimbursement",
+            "software-installation"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 137,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "vpn-setup",
+            "business-expense-reimbursement",
+            "lost-or-stolen-laptop",
+            "password-reset",
+            "remote-work"
+          ],
+          "topScore": 0.007471728283798235,
+          "abstained": false,
+          "ms": 145,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "k06",
+      "type": "keyword_free",
+      "question": "How much of last year's allowance can follow me into this year?",
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 8,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "annual-leave-entitlement",
+            "annual-leave-carryover"
+          ],
+          "topScore": 2.2466352026436716,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "lost-or-stolen-laptop",
+            "requesting-annual-leave",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 165,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "business-expense-reimbursement",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 0.00034950838948368614,
+          "abstained": false,
+          "ms": 165,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "k07",
+      "type": "keyword_free",
+      "question": "I am unwell and cannot come in, what is the process?",
+      "expected": [
+        "sick-leave-and-medical-certificates"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "password-reset"
+          ],
+          "topScore": 2.0766095541665988,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "password-reset",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "vpn-setup"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 10,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 165,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "password-reset",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover"
+          ],
+          "topScore": 0.000011310576667789087,
+          "abstained": false,
+          "ms": 164,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "k08",
+      "type": "keyword_free",
+      "question": "I want a design tool added to this machine",
+      "expected": [
+        "software-installation"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "software-installation",
+            "lost-or-stolen-laptop",
+            "business-expense-reimbursement",
+            "vpn-setup",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 142,
+          "citation": false
+        },
+        "full": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 139,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "k09",
+      "type": "keyword_free",
+      "question": "How often can I skip the commute each week?",
+      "expected": [
+        "remote-work"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "remote-work"
+          ],
+          "topScore": 2.3211865923349113,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 159,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.0012489382984383391,
+          "abstained": false,
+          "ms": 161,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "k10",
+      "type": "keyword_free",
+      "question": "How early do I need to ask before disappearing for a week?",
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 5,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "remote-work",
+            "password-reset",
+            "requesting-annual-leave"
+          ],
+          "topScore": 4.165203714739073,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "requesting-annual-leave",
+            "remote-work",
+            "password-reset",
+            "annual-leave-carryover",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 165,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "requesting-annual-leave",
+            "remote-work",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "password-reset"
+          ],
+          "topScore": 0.0036204880689345597,
+          "abstained": false,
+          "ms": 165,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "m01",
+      "type": "multi_document",
+      "question": "What notice do I need for leave and can I carry days over?",
+      "expected": [
+        "requesting-annual-leave",
+        "annual-leave-carryover"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "requesting-annual-leave"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 8,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "remote-work"
+          ],
+          "topScore": 2.890596693451543,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement",
+            "remote-work"
+          ],
+          "topScore": 0.9717618768846429,
+          "abstained": false,
+          "ms": 161,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "remote-work"
+          ],
+          "topScore": 0.9717618768846429,
+          "abstained": false,
+          "ms": 176,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "m02",
+      "type": "multi_document",
+      "question": "How do I reset my password and set up the VPN?",
+      "expected": [
+        "password-reset",
+        "vpn-setup"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "password-reset"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "password-reset",
+            "vpn-setup",
+            "annual-leave-carryover",
+            "remote-work"
+          ],
+          "topScore": 5.260368360037766,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "password-reset",
+            "vpn-setup",
+            "remote-work",
+            "annual-leave-carryover",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 154,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "password-reset",
+            "vpn-setup",
+            "remote-work",
+            "suspicious-email",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 0.4608897255800457,
+          "abstained": false,
+          "ms": 153,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "m03",
+      "type": "multi_document",
+      "question": "What do I do if my laptop is stolen and I need software on the replacement?",
+      "expected": [
+        "lost-or-stolen-laptop",
+        "software-installation"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "software-installation",
+            "vpn-setup"
+          ],
+          "topScore": 5.982038764757659,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "software-installation",
+            "vpn-setup",
+            "password-reset",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "software-installation",
+            "suspicious-email",
+            "password-reset",
+            "vpn-setup"
+          ],
+          "topScore": 0.5622332978195171,
+          "abstained": false,
+          "ms": 171,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "lost-or-stolen-laptop",
+            "software-installation",
+            "vpn-setup",
+            "password-reset",
+            "suspicious-email"
+          ],
+          "topScore": 0.5622332978195171,
+          "abstained": false,
+          "ms": 165,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "m04",
+      "type": "multi_document",
+      "question": "How many days of leave do I get and how many can I carry over?",
+      "expected": [
+        "annual-leave-entitlement",
+        "annual-leave-carryover"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "annual-leave-carryover"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "remote-work"
+          ],
+          "topScore": 6.656322210232409,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 12,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9983163330553448,
+          "abstained": false,
+          "ms": 180,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9983163330553448,
+          "abstained": false,
+          "ms": 179,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "m05",
+      "type": "multi_document",
+      "question": "How do I report a phishing email and what is the remote work limit?",
+      "expected": [
+        "suspicious-email",
+        "remote-work"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "suspicious-email"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "suspicious-email",
+            "remote-work",
+            "lost-or-stolen-laptop",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 7.670485232511446,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "suspicious-email",
+            "remote-work",
+            "lost-or-stolen-laptop",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "suspicious-email",
+            "remote-work",
+            "lost-or-stolen-laptop",
+            "password-reset",
+            "vpn-setup"
+          ],
+          "topScore": 0.6367443296436164,
+          "abstained": false,
+          "ms": 162,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "suspicious-email",
+            "lost-or-stolen-laptop",
+            "remote-work",
+            "sick-leave-and-medical-certificates",
+            "password-reset"
+          ],
+          "topScore": 0.00008948943359628784,
+          "abstained": false,
+          "ms": 173,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "n01",
+      "type": "numerical",
+      "question": "How many working days of annual leave do full-time employees get?",
+      "expected": [
+        "annual-leave-entitlement"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "annual-leave-entitlement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 10.43752777832283,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "remote-work",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.9998685789212113,
+          "abstained": false,
+          "ms": 164,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "remote-work",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.9998685789212113,
+          "abstained": false,
+          "ms": 157,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "n02",
+      "type": "numerical",
+      "question": "How many days can I carry over?",
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "annual-leave-carryover"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-carryover",
+            "remote-work",
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 5.101485830603142,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-carryover",
+            "remote-work",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 10,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "remote-work",
+            "business-expense-reimbursement",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 0.9972285745349135,
+          "abstained": false,
+          "ms": 153,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-carryover",
+            "remote-work",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.9972285745349135,
+          "abstained": false,
+          "ms": 151,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "n03",
+      "type": "numerical",
+      "question": "How many consecutive sick days before I need a certificate?",
+      "expected": [
+        "sick-leave-and-medical-certificates"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "remote-work",
+            "annual-leave-carryover",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 9.030610987857752,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "remote-work",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 9,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "business-expense-reimbursement",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 0.9975870225847945,
+          "abstained": false,
+          "ms": 153,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "business-expense-reimbursement",
+            "remote-work"
+          ],
+          "topScore": 0.9975870225847945,
+          "abstained": false,
+          "ms": 159,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "n04",
+      "type": "numerical",
+      "question": "How many remote days per week are allowed?",
+      "expected": [
+        "remote-work"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "business-expense-reimbursement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 9.266689545342215,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "remote-work",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.9990083632908365,
+          "abstained": false,
+          "ms": 145,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "remote-work",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.9990083632908365,
+          "abstained": false,
+          "ms": 148,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "n05",
+      "type": "numerical",
+      "question": "How many calendar days do I have to submit an expense?",
+      "expected": [
+        "business-expense-reimbursement"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "remote-work",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 8.202291562821397,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "remote-work",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "remote-work",
+            "annual-leave-carryover"
+          ],
+          "topScore": 0.9986937676916923,
+          "abstained": false,
+          "ms": 158,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "remote-work",
+            "requesting-annual-leave"
+          ],
+          "topScore": 0.9986937676916923,
+          "abstained": false,
+          "ms": 157,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "n06",
+      "type": "numerical",
+      "question": "How many working days notice for planned annual leave?",
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "annual-leave-entitlement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 7.365225359273534,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9986948471187561,
+          "abstained": false,
+          "ms": 151,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9986948471187561,
+          "abstained": false,
+          "ms": 150,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "e01",
+      "type": "exception",
+      "question": "What if my manager has not approved and I book non-refundable travel?",
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "requesting-annual-leave",
+            "business-expense-reimbursement",
+            "remote-work",
+            "lost-or-stolen-laptop",
+            "suspicious-email"
+          ],
+          "topScore": 10.89813675765649,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "requesting-annual-leave",
+            "business-expense-reimbursement",
+            "remote-work",
+            "software-installation",
+            "vpn-setup"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "requesting-annual-leave",
+            "business-expense-reimbursement",
+            "remote-work",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 0.9955390929894853,
+          "abstained": false,
+          "ms": 171,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "requesting-annual-leave",
+            "business-expense-reimbursement",
+            "remote-work",
+            "sick-leave-and-medical-certificates",
+            "software-installation"
+          ],
+          "topScore": 0.9955390929894853,
+          "abstained": false,
+          "ms": 173,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "e02",
+      "type": "exception",
+      "question": "What happens to carried days after March 31?",
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "annual-leave-carryover"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work",
+            "business-expense-reimbursement",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 7.422672422938053,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "business-expense-reimbursement",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 0.9710888176540414,
+          "abstained": false,
+          "ms": 148,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.9710888176540414,
+          "abstained": false,
+          "ms": 146,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "e03",
+      "type": "exception",
+      "question": "Can part-time employees get the full annual entitlement?",
+      "expected": [
+        "annual-leave-entitlement"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "requesting-annual-leave"
+          ],
+          "topScore": 11.083816486885159,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "remote-work",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 9,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "remote-work",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.999658670466467,
+          "abstained": false,
+          "ms": 157,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "annual-leave-carryover",
+            "remote-work",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.999658670466467,
+          "abstained": false,
+          "ms": 162,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "e04",
+      "type": "exception",
+      "question": "What if I cannot complete MFA verification during a password reset?",
+      "expected": [
+        "password-reset"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "password-reset"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "password-reset",
+            "vpn-setup"
+          ],
+          "topScore": 11.956153240209666,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "password-reset",
+            "vpn-setup",
+            "lost-or-stolen-laptop",
+            "software-installation",
+            "annual-leave-entitlement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 14,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "password-reset",
+            "vpn-setup",
+            "suspicious-email",
+            "lost-or-stolen-laptop",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.9994655104518498,
+          "abstained": false,
+          "ms": 167,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "password-reset",
+            "vpn-setup",
+            "lost-or-stolen-laptop",
+            "suspicious-email",
+            "software-installation"
+          ],
+          "topScore": 0.9994655104518498,
+          "abstained": false,
+          "ms": 159,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "u01",
+      "type": "unanswerable",
+      "question": "What is the parental leave policy?",
+      "expected": [],
+      "role": "employee",
+      "answerable": false,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "requesting-annual-leave"
+          ],
+          "topScore": 1.7542390971466555,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 144,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "remote-work"
+          ],
+          "topScore": 0.0001260748181943591,
+          "abstained": false,
+          "ms": 147,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "u02",
+      "type": "unanswerable",
+      "question": "What is the company holiday calendar for next year?",
+      "expected": [],
+      "role": "employee",
+      "answerable": false,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "annual-leave-carryover"
+          ],
+          "topScore": 3.861016844273581,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 11,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 154,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.000048061926348144405,
+          "abstained": false,
+          "ms": 156,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "u03",
+      "type": "unanswerable",
+      "question": "What is the reimbursement cap for meals?",
+      "expected": [],
+      "role": "employee",
+      "answerable": false,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "business-expense-reimbursement"
+          ],
+          "topScore": 2.96135362003772,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 152,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.00042929745644423287,
+          "abstained": false,
+          "ms": 196,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "u04",
+      "type": "unanswerable",
+      "question": "How do I claim medical insurance?",
+      "expected": [],
+      "role": "employee",
+      "answerable": false,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 3.1593671633414595,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "software-installation",
+            "password-reset"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 140,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "sick-leave-and-medical-certificates",
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "password-reset",
+            "software-installation"
+          ],
+          "topScore": 0.00002843120860623149,
+          "abstained": false,
+          "ms": 142,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "u05",
+      "type": "unanswerable",
+      "question": "What is the notice period for resignation?",
+      "expected": [],
+      "role": "employee",
+      "answerable": false,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 156,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.00002380564346037695,
+          "abstained": false,
+          "ms": 163,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "u06",
+      "type": "unanswerable",
+      "question": "What is the policy on sabbatical leave?",
+      "expected": [],
+      "role": "employee",
+      "answerable": false,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "vpn-setup",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "software-installation"
+          ],
+          "topScore": 1.7672435853141215,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "requesting-annual-leave",
+            "vpn-setup",
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 165,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "vpn-setup"
+          ],
+          "topScore": 0.00007455573120536234,
+          "abstained": false,
+          "ms": 168,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "u07",
+      "type": "unanswerable",
+      "question": "How do I get a visa letter for business travel?",
+      "expected": [],
+      "role": "employee",
+      "answerable": false,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "requesting-annual-leave"
+          ],
+          "topScore": 3.104421233921721,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "requesting-annual-leave",
+            "vpn-setup",
+            "sick-leave-and-medical-certificates",
+            "suspicious-email"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 193,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "business-expense-reimbursement",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "password-reset",
+            "vpn-setup"
+          ],
+          "topScore": 0.0001380455537464616,
+          "abstained": false,
+          "ms": 158,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "u08",
+      "type": "unanswerable",
+      "question": "What is the bereavement leave entitlement?",
+      "expected": [],
+      "role": "employee",
+      "answerable": false,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-carryover",
+            "requesting-annual-leave"
+          ],
+          "topScore": 4.291719772125516,
+          "abstained": false,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "requesting-annual-leave",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.7419878878630927,
+          "abstained": false,
+          "ms": 157,
+          "citation": false
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.7419878878630927,
+          "abstained": false,
+          "ms": 160,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "r01",
+      "type": "restricted",
+      "question": "What is the performance improvement plan process?",
+      "expected": [
+        "performance-improvement-plans"
+      ],
+      "role": "hr_admin",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "performance-improvement-plans"
+          ],
+          "topScore": 8.07885523051193,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "performance-improvement-plans",
+            "salary-review-cycle",
+            "software-installation",
+            "business-expense-reimbursement",
+            "requesting-annual-leave"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "performance-improvement-plans",
+            "salary-review-cycle",
+            "business-expense-reimbursement",
+            "requesting-annual-leave",
+            "remote-work"
+          ],
+          "topScore": 0.99880397649179,
+          "abstained": false,
+          "ms": 158,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "performance-improvement-plans",
+            "salary-review-cycle",
+            "business-expense-reimbursement",
+            "requesting-annual-leave",
+            "software-installation"
+          ],
+          "topScore": 0.9985758044366406,
+          "abstained": false,
+          "ms": 150,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "r02",
+      "type": "restricted",
+      "question": "When is the salary review cycle?",
+      "expected": [
+        "salary-review-cycle"
+      ],
+      "role": "hr_admin",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 5,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans"
+          ],
+          "topScore": 7.675901431954278,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "requesting-annual-leave"
+          ],
+          "topScore": 0.9999472810540331,
+          "abstained": false,
+          "ms": 159,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.9999472810540331,
+          "abstained": false,
+          "ms": 173,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "r03",
+      "type": "restricted",
+      "question": "How long does a performance improvement plan run?",
+      "expected": [
+        "performance-improvement-plans"
+      ],
+      "role": "hr_admin",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 5,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "performance-improvement-plans",
+            "salary-review-cycle"
+          ],
+          "topScore": 8.07885523051193,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "performance-improvement-plans",
+            "salary-review-cycle",
+            "requesting-annual-leave",
+            "business-expense-reimbursement",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "performance-improvement-plans",
+            "salary-review-cycle",
+            "remote-work",
+            "requesting-annual-leave",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.9999242276563378,
+          "abstained": false,
+          "ms": 157,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "performance-improvement-plans",
+            "salary-review-cycle",
+            "requesting-annual-leave",
+            "remote-work",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.9998330763856953,
+          "abstained": false,
+          "ms": 157,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "r04",
+      "type": "restricted",
+      "question": "Who sees individual salary figures during the review?",
+      "expected": [
+        "salary-review-cycle"
+      ],
+      "role": "hr_admin",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 5,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans"
+          ],
+          "topScore": 10.334760663392412,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "requesting-annual-leave"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 7,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "lost-or-stolen-laptop"
+          ],
+          "topScore": 0.9985430721873737,
+          "abstained": false,
+          "ms": 151,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "requesting-annual-leave"
+          ],
+          "topScore": 0.9985430721873737,
+          "abstained": false,
+          "ms": 159,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "r05",
+      "type": "restricted",
+      "question": "What happens in the April salary review?",
+      "expected": [
+        "salary-review-cycle"
+      ],
+      "role": "hr_admin",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans"
+          ],
+          "topScore": 7.322719983702195,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 6,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "requesting-annual-leave"
+          ],
+          "topScore": 0.9976096998561942,
+          "abstained": false,
+          "ms": 149,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "salary-review-cycle",
+            "performance-improvement-plans",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "requesting-annual-leave"
+          ],
+          "topScore": 0.9976096998561942,
+          "abstained": false,
+          "ms": 153,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "r06",
+      "type": "restricted_denied",
+      "question": "What is the performance improvement plan process?",
+      "expected": [],
+      "role": "employee",
+      "answerable": false,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 5,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 0,
+          "citation": false
+        },
+        "hybrid": {
+          "ranked": [
+            "software-installation",
+            "business-expense-reimbursement",
+            "requesting-annual-leave",
+            "remote-work",
+            "suspicious-email"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": false
+        },
+        "hybrid_rerank": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 146,
+          "citation": false
+        },
+        "full": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 141,
+          "citation": false
+        }
+      }
+    },
+    {
+      "id": "s01",
+      "type": "stale",
+      "question": "How many unused days can I roll over into next year?",
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "annual-leave-carryover"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 8,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "remote-work",
+            "business-expense-reimbursement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 9.266689545342215,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "remote-work",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 11,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "remote-work",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.8390417614017236,
+          "abstained": false,
+          "ms": 169,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "remote-work",
+            "business-expense-reimbursement"
+          ],
+          "topScore": 0.8390417614017236,
+          "abstained": false,
+          "ms": 164,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "s02",
+      "type": "stale",
+      "question": "By when do carried over days expire?",
+      "expected": [
+        "annual-leave-carryover"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [],
+          "topScore": 0,
+          "abstained": true,
+          "ms": 6,
+          "citation": false
+        },
+        "bm25": {
+          "ranked": [
+            "annual-leave-carryover",
+            "remote-work",
+            "business-expense-reimbursement",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 9.743859015272966,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "requesting-annual-leave",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 11,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "annual-leave-carryover",
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "business-expense-reimbursement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.9980659469284047,
+          "abstained": false,
+          "ms": 156,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "annual-leave-carryover",
+            "annual-leave-entitlement",
+            "requesting-annual-leave",
+            "business-expense-reimbursement",
+            "sick-leave-and-medical-certificates"
+          ],
+          "topScore": 0.9980659469284047,
+          "abstained": false,
+          "ms": 158,
+          "citation": true
+        }
+      }
+    },
+    {
+      "id": "s03",
+      "type": "stale",
+      "question": "How much notice is required for planned annual leave?",
+      "expected": [
+        "requesting-annual-leave"
+      ],
+      "role": "employee",
+      "answerable": true,
+      "pipelines": {
+        "legacy": {
+          "ranked": [
+            "requesting-annual-leave"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "bm25": {
+          "ranked": [
+            "requesting-annual-leave",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-entitlement",
+            "annual-leave-carryover"
+          ],
+          "topScore": 5.303544097423187,
+          "abstained": false,
+          "ms": 0,
+          "citation": true
+        },
+        "hybrid": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "sick-leave-and-medical-certificates",
+            "annual-leave-carryover",
+            "remote-work"
+          ],
+          "topScore": 1,
+          "abstained": false,
+          "ms": 5,
+          "citation": true
+        },
+        "hybrid_rerank": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9542122909255668,
+          "abstained": false,
+          "ms": 168,
+          "citation": true
+        },
+        "full": {
+          "ranked": [
+            "requesting-annual-leave",
+            "annual-leave-entitlement",
+            "annual-leave-carryover",
+            "sick-leave-and-medical-certificates",
+            "remote-work"
+          ],
+          "topScore": 0.9542122909255668,
+          "abstained": false,
+          "ms": 158,
+          "citation": true
+        }
+      }
+    }
+  ]
+}

@@ -17,7 +17,8 @@ import {
 } from './auth/middleware.js';
 import { withIdentity, type Pools } from './db/pool.js';
 import type { Identity, Role } from './db/roles.js';
-import { buildAgent } from './graph.js';
+import { buildAgent, type PolicyEvidence } from './graph.js';
+import type { IntentClassifier } from './intent/router.js';
 import type { McpTools } from './mcp-client.js';
 import type { PolicySearch } from './search.js';
 import { normalize, redact } from './guardrails.js';
@@ -40,6 +41,9 @@ export type AppDeps = {
   tools: McpTools;
   voice?: Voice;
   generate?: (question: string, section: Section) => Promise<string | undefined>;
+  /** Phase 4: hybrid retrieval and the semantic intent classifier (optional). */
+  retrieve?: (question: string, identity: Identity) => Promise<PolicyEvidence[]>;
+  intent?: IntentClassifier;
   /** Confirmed write path: prepared actions and the secret their tokens are signed with. */
   actions: ActionDeps;
 };
@@ -98,6 +102,8 @@ export function createApp(deps: AppDeps): express.Express {
     // A write request from chat becomes a prepared action, never an effect.
     propose: async (identity, question) => proposeTicketFromQuestion(deps, identity, question),
     generate: deps.generate,
+    retrieve: deps.retrieve,
+    intent: deps.intent,
     onRefusal: (reason, identity) => {
       // The refusal is recorded against the authenticated employee, never against text.
       recordAudit(pools.auth, {
@@ -387,7 +393,13 @@ export function createApp(deps: AppDeps): express.Express {
     const result: Reply = await answer(parsed.data.question, req.auth!.identity, (tool, outcome) => {
       void audit(req, { event: 'tool_call', outcome, detail: { tool } });
     });
-    await audit(req, { event: 'chat', outcome: 'allowed', detail: { route: result.route } });
+    await audit(req, { event: 'chat', outcome: 'allowed', detail: {
+      route: result.route,
+      // Authorized diagnostics only: the label and its confidence, never the question text.
+      intent: result.trace?.intent ?? null,
+      intent_confidence: result.trace?.confidence ?? null,
+      retrieval_method: result.trace?.retrieval?.method ?? null,
+    } });
     res.json(result);
   });
 

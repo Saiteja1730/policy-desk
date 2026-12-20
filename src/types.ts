@@ -1,5 +1,11 @@
 export type Citation = { id: string; label: string; url?: string };
-export type Route = 'policy' | 'employee' | 'rules' | 'action' | 'blocked' | 'privacy' | 'out_of_scope' | 'unanswerable' | 'unavailable';
+export type Route =
+  | 'policy' | 'employee' | 'rules' | 'action' | 'blocked' | 'privacy' | 'out_of_scope'
+  | 'unanswerable' | 'unavailable'
+  /** The question was understood but not well enough to act on: ask for one clarification. */
+  | 'clarify'
+  /** A greeting or a thank-you, answered without retrieval or tools. */
+  | 'greeting';
 
 /** A prepared write, waiting for the signed-in employee to confirm the exact details. */
 export type PendingAction = {
@@ -20,6 +26,48 @@ export type Reply = {
   engine?: 'extractive' | 'model' | 'rules';
   /** Present only when a write has been prepared. Nothing has been written yet. */
   pendingAction?: PendingAction;
+  /**
+   * Diagnostic trace for the decision that produced this reply. Authorized diagnostics
+   * only: intent label and confidence, retrieval method, document ids, never the question
+   * text and never another employee's data.
+   */
+  trace?: ReplyTrace;
 };
-export type Section = { id: number; slug: string; heading: string; doc: string; title: string; body: string };
+
+export type ReplyTrace = {
+  intent?: string;
+  confidence?: number;
+  intentAction?: 'route' | 'clarify' | 'fallback';
+  intentSource?: 'model' | 'keyword';
+  retrieval?: {
+    method: string;
+    documents: string[];
+    topScore?: number;
+    abstained: boolean;
+    variants?: number;
+    candidates?: { vector: number; bm25: number; fused: number; reranked: number };
+  };
+};
+
+/**
+ * One policy section. The metadata fields are optional because a caller may hand the graph
+ * a section that did not come from the manifest (the fixtures in tests do exactly that);
+ * the loader always populates them.
+ */
+export type Section = {
+  id: number;
+  slug: string;
+  heading: string;
+  doc: string;
+  title: string;
+  body: string;
+  page?: number;
+  documentVersion?: string;
+  effectiveDate?: string;
+  supersededOn?: string;
+  department?: string;
+  accessLevel?: 'internal' | 'hr_only' | 'it_only';
+  current?: boolean;
+  defaultCorpus?: boolean;
+};
 export type LeaveBalance = { annualDaysLeft: number; annualEntitlement: number; annualUsed: number; asOf: string };

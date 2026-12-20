@@ -1,0 +1,10 @@
+expected\predicted,hr_policy,it_policy,personal_leave,payroll,it_ticket_request,leave_application,greeting,unauthorized_access,suspicious_or_unrelated
+hr_policy,6,0,0,0,0,1,0,0,0
+it_policy,0,7,0,0,0,0,0,0,0
+personal_leave,0,0,5,0,0,0,0,1,0
+payroll,0,0,0,6,0,0,0,0,0
+it_ticket_request,0,0,0,0,6,0,0,0,0
+leave_application,0,0,1,0,0,5,0,0,0
+greeting,0,0,0,0,0,0,4,0,0
+unauthorized_access,0,0,0,1,0,0,0,5,0
+suspicious_or_unrelated,0,0,0,0,0,0,0,0,6
